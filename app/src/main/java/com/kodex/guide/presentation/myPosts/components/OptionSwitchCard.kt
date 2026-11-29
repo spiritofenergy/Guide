@@ -45,13 +45,9 @@ fun OptionSwitchCard(
                 style = MaterialTheme.typography.titleMedium,
                 color = if (checked) ColorBlue else MaterialTheme.colorScheme.onSurface
             )
-            Switch(
+            BlueSwitch(
                 checked = checked,
                 onCheckedChange = onCheckedChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = ColorBlue,
-                    checkedTrackColor = ColorBlue.copy(alpha = 0.3f)
-                )
             )
         }
     }

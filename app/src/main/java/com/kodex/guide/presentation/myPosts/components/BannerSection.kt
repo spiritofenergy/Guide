@@ -53,18 +53,22 @@ fun BannerSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Режим баннера",
+                    text = "Добавить баннер",
                     style = MaterialTheme.typography.titleMedium,
                     color = if (isBanner) ColorBlue else MaterialTheme.colorScheme.onSurface
                 )
-                Switch(
+              BlueSwitch(
+                  checked = isBanner,
+                  onCheckedChange = onIsBannerChange
+              )
+                /*  Switch(
                     checked = isBanner,
                     onCheckedChange = onIsBannerChange,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = ColorBlue,
                         checkedTrackColor = ColorBlue.copy(alpha = 0.3f)
                     )
-                )
+                )*/
             }
 
             Spacer(modifier = Modifier.height(8.dp))

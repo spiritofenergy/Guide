@@ -43,17 +43,9 @@ fun AddressSection(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text("Показать на карте")
-            Switch(
+            BlueSwitch(
                 checked = location,
                 onCheckedChange = onLocationChange,
-                colors = SwitchDefaults.colors(
-                    checkedThumbColor = White,          // «ползунок» поверх трека
-                    checkedTrackColor = ColorBlue,           // сам трек
-                    checkedBorderColor = ColorBlue,
-                    uncheckedThumbColor = White,
-                    uncheckedTrackColor = ColorBlue.copy(alpha = 0.3f),
-                    uncheckedBorderColor = ColorBlue.copy(alpha = 0.5f)
-                )
             )
         }
       /*  Switch(

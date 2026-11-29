@@ -38,6 +38,7 @@ import com.kodex.guide.domain.model.PostEditorState
 import com.kodex.guide.domain.model.UserRole
 import com.kodex.guide.ui.theme.Orange
 import com.kodex.guide.presentation.components.ActionSheetButton
+import com.kodex.guide.presentation.components.ConsentButton
 import com.kodex.guide.presentation.myPosts.components.AddressSection
 import com.kodex.guide.presentation.myPosts.components.CategoryDropdown
 import com.kodex.guide.presentation.myPosts.components.FrameSection
@@ -163,7 +164,7 @@ fun MyPostEditorScreen(
                     category = s.category
                     delivery = false
                     payment = s.payment
-                    location = s.location
+                    location = false
                     publishPeriod = s.publishPeriod
                     applyOpeningHours(s.openingHours)
                     existingImageUrl = s.existingImageUrl
@@ -291,20 +292,27 @@ fun MyPostEditorScreen(
             onDismissRequest = { pendingPromotion = null },
             title = { Text("Подключить $promotionName?") },
             text = { Text("Стоимость за 30 дней: $priceForThirtyDays ₽.") },
+
             confirmButton = {
-                TextButton(
-                    onClick = {
+                ConsentButton(
+                    confirmText = "Подключить",
+                    onConfirm = {
                         when (promotion) {
                             PromotionType.FRAME -> isFrame = true
                             PromotionType.BANNER -> isBanner = true
                         }
                         pendingPromotion = null
-                    }
-                ) { Text("Подключить") }
+                    },
+                    dismissText = "Отмена",
+                    onDismiss = { pendingPromotion = null },
+
+                    // Цвета и форма (как вы настраивали для удаления)
+                    confirmContainerColor = ColorBlue,
+                    dismissContainerColor = Orange,
+                    dismissAsOutlined = true, // или false для закругленного края вне,
+                    shape = RoundedCornerShape(50.dp) // или percent = 50
+                )
             },
-            dismissButton = {
-                TextButton(onClick = { pendingPromotion = null }) { Text("Отмена") }
-            }
         )
     }
 

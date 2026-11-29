@@ -1,14 +1,13 @@
 package com.kodex.guide.ui.dialods
 
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import com.kodex.guide.presentation.components.ConsentButton
 import com.kodex.guide.ui.theme.DrawerColorBlue
 import com.kodex.guide.ui.theme.Orange
 
@@ -28,27 +27,16 @@ fun SettingsRestartDialog(
                 onDismiss()
             },
             confirmButton = {
-                Button(
-                    onClick = {
-                        onConfirm()
-                    }, colors = ButtonDefaults.buttonColors(
-                        containerColor = DrawerColorBlue
-                    )
-                ) {
-                    Text(text = confirmButtonText)
-                }
+                ConsentButton(
+                    confirmText = confirmButtonText,
+                    onConfirm = onConfirm,
+                    onDismiss = onDismiss,
+                    dismissText = "Отмена",
+                    confirmContainerColor = DrawerColorBlue,
+                    dismissContainerColor = Orange,
+                    dismissAsOutlined = false
+                )
 
-                Button(
-                    onClick = {
-                        onDismiss()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = Orange
-                    )
-                ) {
-                    Text(text = "Отмена")
-
-                }
             },
             title = {
                 Text(
