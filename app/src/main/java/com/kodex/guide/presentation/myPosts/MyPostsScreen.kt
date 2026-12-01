@@ -90,20 +90,6 @@ fun MyPostsScreen(
                 }
             )
         },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { onAddClick() },
-                containerColor = Orange.copy(alpha = 0.6F),
-                contentColor = Color.White,
-
-
-                ) {
-                Icon(
-                    imageVector = Icons.Default.Add,
-                    contentDescription = "Добавить объявление"
-                )
-            }
-        }
     ) { padding ->
         if (posts.isEmpty()) {
             Box(

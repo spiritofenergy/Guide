@@ -27,6 +27,15 @@
         <Execute>
           <option name="pattern" value="E:\24\Guide\gradlew.bat :app:compileDebugKotlin" />
         </Execute>
+        <Execute>
+          <option name="pattern" value=".\gradlew.bat :app:compileDebugKotlin --no-daemon 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value=".\gradlew.bat :app:compileDebugKotlin --no-daemon" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value=".\gradlew.bat :app:compileDebugKotlin --no-daemon --no-daemon" />
+        </Execute>
       </list>
     </option>
   </component>

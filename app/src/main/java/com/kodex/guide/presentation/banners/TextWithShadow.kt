@@ -11,7 +11,9 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextGeometricTransform
 import androidx.compose.ui.unit.TextUnit
 
 @Composable
@@ -23,6 +25,7 @@ fun TextWithShadow(
     outlineColor: Color = Color.Black,
     outlineWidth: Float = 6f,      // ~2-3dp в px
     shadowBlur: Float = 8f,
+    fontStyle: FontStyle = FontStyle.Normal,
 ) {
     Box(modifier = modifier) {
         Text(
@@ -31,10 +34,11 @@ fun TextWithShadow(
             color = outlineColor,
             style = LocalTextStyle.current.copy(
                 fontWeight = FontWeight.Bold,
-                drawStyle = Stroke(
+                fontStyle = fontStyle,
+                    drawStyle = Stroke(
                     width = outlineWidth,
                     join = StrokeJoin.Round,
-                    cap = StrokeCap.Round
+                    cap = StrokeCap.Round,
                 )
             )
         )
@@ -45,10 +49,13 @@ fun TextWithShadow(
             color = color,
             style = LocalTextStyle.current.copy(
                 fontWeight = FontWeight.Bold,
+                fontStyle = fontStyle,
                 shadow = Shadow(
                     color = outlineColor.copy(alpha = 0.6f),
                     offset = Offset(0f, 0f),
-                    blurRadius = shadowBlur
+                    blurRadius = shadowBlur,
+                   // textGeometricTransform = TextGeometricTransform(skewX = -0.15f)
+
                 )
             )
         )

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +19,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.kodex.guide.ui.theme.ColorBlue
 
@@ -61,14 +64,6 @@ fun BannerSection(
                   checked = isBanner,
                   onCheckedChange = onIsBannerChange
               )
-                /*  Switch(
-                    checked = isBanner,
-                    onCheckedChange = onIsBannerChange,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = ColorBlue,
-                        checkedTrackColor = ColorBlue.copy(alpha = 0.3f)
-                    )
-                )*/
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -77,26 +72,52 @@ fun BannerSection(
             if (isBanner) {
                 OutlinedTextField(
                     value = bannerTextTopLeft,
-                    onValueChange = onBannerTextTopLeftChange,
+                    onValueChange = { newValue ->
+                        val capitalized = newValue.replaceFirstChar { ch ->
+                            if (ch.isLowerCase()) ch.titlecase() else ch.toString()
+                        }
+                        onBannerTextTopLeftChange(capitalized)
+                    },
                     label = { Text("Текст слева сверху") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        keyboardType = KeyboardType.Text
+                    )
                 )
-
                 OutlinedTextField(
                     value = bannerTextTopRight,
-                    onValueChange = onBannerTextTopRightChange,
-                    label = { Text("Ткст справа сверху") },
+                    onValueChange = { newValue ->
+                        val capitalized = newValue.replaceFirstChar { ch ->
+                            if (ch.isLowerCase()) ch.titlecase() else ch.toString()
+                        }
+                        onBannerTextTopRightChange(capitalized)
+                    },
+                    label = { Text("Текст справа сверху") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        keyboardType = KeyboardType.Text
+                    )
                 )
 
                 OutlinedTextField(
                     value = bannerTextBottomLeft,
-                    onValueChange = onBannerTextBottomLeftChange,
+                    onValueChange = { newValue ->
+                        val capitalized = newValue.replaceFirstChar { ch ->
+                            if (ch.isLowerCase()) ch.titlecase() else ch.toString()
+                        }
+                        onBannerTextBottomLeftChange(capitalized)
+                    },
                     label = { Text("Текст слева снизу") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        keyboardType = KeyboardType.Text
+                    )
                 )
             }
         }

@@ -39,6 +39,7 @@ fun BottomMenu(
                     when (item.titleId) {
                         BottomMenuItem.Home.titleId -> onHomeClick()
                         BottomMenuItem.Saved.titleId -> onSavedClick()
+
                         BottomMenuItem.Settings.titleId -> onSettingsClick()
                     }
                 },
@@ -46,8 +47,6 @@ fun BottomMenu(
                     Icon(
                         painter = painterResource(id = item.iconId),
                         contentDescription = null,
-
-
 
                     )
                 },

@@ -375,14 +375,17 @@ fun HomeScreen(
                             viewModel.getAllBooksFromCategory(category = BookCategories.ALL)
                         },
                         onSettingsClick = {
-                            // ✅ Сначала показываем диалог тарифов
-                            viewModel.showAuthDialog.value = true
-                            viewModel.isLogoutDialog.value = false
-
-                            onSettingsClick()
                             viewModel.selectedBottomItemState.intValue =
                                 BottomMenuItem.Settings.titleId
+                            if (userRole == UserRole.ANONYMOUS ) {
+                                // Анонимусам — только диалог тарифов, без перехода
+                                viewModel.showAuthDialog.value = true
+                                viewModel.isLogoutDialog.value = false
+                            } else {
+                                // Авторизованным — переход на SettingsScreen
+                                onSettingsClick()
 
+                            }
                         },
                         onSavedClick = {
                             viewModel.selectedBottomItemState.intValue = BottomMenuItem.Saved.titleId
@@ -555,7 +558,9 @@ fun HomeScreen(
                         onDismiss = { showFilterDialog = false }
                     )
 
-                    ShowTariffDialog(viewModel, userRole)
+                    if (userRole == UserRole.ANONYMOUS) {
+                        ShowTariffDialog(viewModel, userRole)
+                    }
 
                     // Обёртка для отображения bottom sheet
                     if (showPaymentSheet.value) {

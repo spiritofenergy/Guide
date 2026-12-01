@@ -21,10 +21,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -34,6 +35,7 @@ import com.kodex.guide.domain.model.UserRole
 import com.kodex.guide.ui.theme.GreenSea
 import com.kodex.guide.ui.theme.Orange
 import com.kodex.guide.ui.theme.Premium
+import androidx.compose.ui.graphics.graphicsLayer
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -175,8 +177,9 @@ fun BannerItem(
                 TextWithShadow(
                     text = banner.bannerTextTopLeft,
                     fontSize = smallTextSize,
+                    modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
                     color = Color.White,
-                    modifier = Modifier.align(Alignment.TopStart).padding(16.dp)
+                    fontStyle = FontStyle.Normal
                 )
             }
 
@@ -184,8 +187,9 @@ fun BannerItem(
                 TextWithShadow(
                     text = banner.bannerTextTopRight,
                     fontSize = largeTextSize,
+                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp),
                     color = Color.White,
-                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+                    fontStyle = FontStyle.Normal
                 )
             }
 
@@ -194,7 +198,11 @@ fun BannerItem(
                     text = banner.bannerTextBottomLeft,
                     fontSize = maxTextSize,
                     color = Color.White,
-                    modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)
+                    fontStyle = FontStyle.Italic,
+                    modifier = Modifier.
+                    align(Alignment.BottomStart)
+                        .padding(16.dp)
+
                 )
             }
 
