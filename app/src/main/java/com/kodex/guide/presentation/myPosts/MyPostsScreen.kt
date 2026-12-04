@@ -42,7 +42,7 @@ import com.kodex.guide.domain.model.Book
 import com.kodex.guide.ui.theme.Orange
 import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.material3.AlertDialog
-import com.kodex.guide.presentation.components.ConsentButton
+import com.kodex.guide.presentation.components.CancelButton
 import com.kodex.guide.presentation.myPosts.components.MyPostCard
 import com.kodex.guide.ui.theme.ColorBlue
 
@@ -146,7 +146,7 @@ fun MyPostsScreen(
                     )
                 },
                 confirmButton = {
-                    ConsentButton(
+                    CancelButton(
                         confirmText = if (isDeleting) "Удаление…" else "Удалить",
                         onConfirm = { viewModel.confirmDelete() },
                         onDismiss = {

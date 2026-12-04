@@ -122,10 +122,12 @@ class HomeViewModel @Inject constructor(
     private val debounceSearchFlow = searchStateFlow
         .debounce(500)
         .distinctUntilChanged()
+    // Добавьте состояние рядом с bookToDelete
 
     // ✅ Желательный тариф для установки после регистрации
     val desiredRole = mutableStateOf<UserRole?>(null)
     val bookToDelete = mutableStateOf<Book?>(null)
+    val isDeleting = mutableStateOf(false) // <--- ДОБАВИТЬ ЭТО
 
     // ✅ Показ бокового меню
 
@@ -174,7 +176,9 @@ class HomeViewModel @Inject constructor(
         bookToDelete.value = book
     }
     fun onDeleteDialogDismissed() {
-        bookToDelete.value = null
+        if (!isDeleting.value) {
+            bookToDelete.value = null
+        }
     }
     private val savedKeysFlow: StateFlow<Set<String>> = observeSavedKeysUseCase()
         .stateIn(
@@ -598,17 +602,25 @@ class HomeViewModel @Inject constructor(
 
     fun deleteBook() {
         val book = bookToDelete.value ?: return
+        if (isDeleting.value) return // Защита от двойного клика
+
+        isDeleting.value = true
         sendUiState(MainUiState.Loading)
         viewModelScope.launch {
-            booksRepo.deleteBook(book).fold(
-                onSuccess = {
-                    updateChangedBook(book, isDeleted = true)
-                    bookToDelete.value = null
-                    sendUiState(MainUiState.Success) },
-                onFailure = { error ->
-                    sendUiState(MainUiState.Error(error.message ?: "Unknown error"))
-                }
-            )
+            try {
+                booksRepo.deleteBook(book).fold(
+                    onSuccess = {
+                        updateChangedBook(book, isDeleted = true)
+                        bookToDelete.value = null
+                        sendUiState(MainUiState.Success)
+                    },
+                    onFailure = { error ->
+                        sendUiState(MainUiState.Error(error.message ?: "Unknown error"))
+                    }
+                )
+            } finally {
+                isDeleting.value = false
+            }
         }
     }
 

@@ -7,7 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import com.kodex.guide.presentation.components.ConsentButton
+import com.kodex.guide.presentation.components.CancelButton
 import com.kodex.guide.ui.theme.DrawerColorBlue
 import com.kodex.guide.ui.theme.Orange
 
@@ -27,7 +27,7 @@ fun SettingsRestartDialog(
                 onDismiss()
             },
             confirmButton = {
-                ConsentButton(
+                CancelButton(
                     confirmText = confirmButtonText,
                     onConfirm = onConfirm,
                     onDismiss = onDismiss,

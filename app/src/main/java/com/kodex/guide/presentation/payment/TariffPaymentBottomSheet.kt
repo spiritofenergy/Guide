@@ -194,29 +194,30 @@ fun TariffPaymentBottomSheet(
 
                         val uid = Firebase.auth.currentUser?.uid
                         if (uid != null) {
-                            if (targetRole == UserRole.PREMIUM) {
+                            /*if (targetRole == UserRole.PREMIUM) {
                                 errorMessage = "Оплата Премиума в разработке"
-                                viewModel.paymentInProgress.value = false
-                            } else {
-                                viewModel.upgradeToBusiness(
-                                    uid = uid,
-                                    onSuccess = {
-                                        viewModel.paymentInProgress.value = false
-                                        viewModel.showPaymentSheet.value = false
-                                        if (saveCard) {
-                                            viewModel.saveCardData(cardNumber, expiry)
-                                        } else {
-                                            viewModel.clearCardData()
-                                        }
-                                        onPaymentSuccess()
-                                        onDismiss()
-                                    },
-                                    onError = { msg ->
-                                        viewModel.paymentInProgress.value = false
-                                        errorMessage = msg
+                                viewModel.paymentInProgress.value = false*/
+                            // } else {
+                            viewModel.upgradeToBusiness(
+                                uid = uid,
+                                onSuccess = {
+                                    viewModel.paymentInProgress.value = false
+                                    viewModel.showPaymentSheet.value = false
+                                    if (saveCard) {
+                                        viewModel.saveCardData(cardNumber, expiry)
+                                    } else {
+                                        viewModel.clearCardData()
                                     }
-                                )
-                            }
+                                    onPaymentSuccess()
+                                    onDismiss()
+                                },
+                                onError = { msg ->
+                                    viewModel.paymentInProgress.value = false
+                                    errorMessage = msg
+                                }
+                            )
+
+
                         } else {
                             viewModel.paymentInProgress.value = false
                             errorMessage = "Требуется авторизация"

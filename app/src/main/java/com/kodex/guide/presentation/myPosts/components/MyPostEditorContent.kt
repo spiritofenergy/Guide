@@ -54,12 +54,14 @@ fun MyPostEditorContent(
     isGeneratingDescription: Boolean,
     isSavingOrUploading: Boolean,
     isPublishing: Boolean,
+    publishPeriodArrayRes: Int,
     onGenerateDescription: () -> Unit,
     onPickImage: () -> Unit,
     onTakePhoto: () -> Unit,
     onPromotionRequest: (PromotionType) -> Unit,
     onSaveDraft: () -> Unit,
-    onPublishClick: () -> Unit
+    onPublishClick: () -> Unit,
+
 ) {
     val scrollState = rememberScrollState()
     val categoryNames = stringArrayResource(id = R.array.category_add)
@@ -171,7 +173,7 @@ fun MyPostEditorContent(
             Box(modifier = Modifier.weight(1f)) {
                 PublishPeriodDropdown(
                     formState.publishPeriod, publishPeriodExpanded,
-                    stringArrayResource(id = R.array.publish_period_user),
+                    stringArrayResource(id = publishPeriodArrayRes),
                     onPeriodChange = { onFormStateChange(formState.copy(publishPeriod = it)); publishPeriodExpanded = false },
                     onExpandedChange = { publishPeriodExpanded = it }
                 )

@@ -118,6 +118,7 @@ fun HomeScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
     val bookToDelete by viewModel.bookToDelete
+    val isDeleting by viewModel.isDeleting // <--- ДОБАВИТЬ ЭТУ СТРОКУ
     val isAuthorState = remember { mutableStateOf(false) }
     var showFilterDialog by remember { mutableStateOf(false) }
     val books = viewModel.books.collectAsLazyPagingItems()
@@ -407,6 +408,7 @@ fun HomeScreen(
                 )
                 if (bookToDelete != null) {
                     DeleteBookDialog(
+                        isDeleting = isDeleting,
                         onDismiss = { viewModel.onDeleteDialogDismissed() },
                         onConfirm = { viewModel.deleteBook() }
                     )
@@ -558,9 +560,7 @@ fun HomeScreen(
                         onDismiss = { showFilterDialog = false }
                     )
 
-                    if (userRole == UserRole.ANONYMOUS) {
-                        ShowTariffDialog(viewModel, userRole)
-                    }
+                    ShowTariffDialog(viewModel, userRole)
 
                     // Обёртка для отображения bottom sheet
                     if (showPaymentSheet.value) {
@@ -572,7 +572,6 @@ fun HomeScreen(
                             }
                         )
                     }
-
                 }
             }
         }

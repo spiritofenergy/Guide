@@ -63,8 +63,20 @@ fun MyPostEditorScreen(
     var pendingPromotion by remember { mutableStateOf<PromotionType?>(null) }
 
     // Вычисляемые значения
-    val publishPeriodNames = stringArrayResource(id = R.array.publish_period_user)
+    //  val publishPeriodNames = stringArrayResource(id = R.array.publish_period_user)
+ //   val publishPeriodText = publishPeriodNames.getOrNull(formState.publishPeriod - 1) ?: "30"
+    // Вычисляемые значения
+// 1. Выбираем, какой массив использовать в зависимости от роли
+    val publishPeriodArrayRes = when (userRole) {
+        UserRole.PREMIUM, UserRole.ADMIN -> R.array.publish_period_premium
+        UserRole.BUSINESS -> R.array.publish_period_business
+        else -> R.array.publish_period_user
+    }
+
+// 2. Загружаем имена (для расчёта цены и дней) — как раньше, но из выбранного массива
+    val publishPeriodNames = stringArrayResource(id = publishPeriodArrayRes)
     val publishPeriodText = publishPeriodNames.getOrNull(formState.publishPeriod - 1) ?: "30"
+
     val publishPeriodDays: Long = publishPeriodText.filter { it.isDigit() }.toLongOrNull() ?: 30L
     val framePrice = if (formState.isFrame) priceForPeriod(1600, publishPeriodDays) else 0
     val bannerPrice = if (formState.isBanner) priceForPeriod(5000, publishPeriodDays) else 0
@@ -190,6 +202,7 @@ fun MyPostEditorScreen(
             isGeneratingDescription = isGeneratingDescription,
             isSavingOrUploading = isSavingOrUploading,
             isPublishing = isPublishing,
+            publishPeriodArrayRes = publishPeriodArrayRes,
             onGenerateDescription = {
                 viewModel.generateDescription(formState.title, formState.imageUri, formState.existingImageUrl)
             },

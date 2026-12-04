@@ -6,7 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.unit.dp
 import com.kodex.guide.ui.theme.ColorBlue
 import androidx.compose.runtime.Composable
-import com.kodex.guide.presentation.components.ConsentButton
+import com.kodex.guide.presentation.components.CancelButton
 import com.kodex.guide.ui.theme.Orange
 
 @Composable
@@ -40,7 +40,7 @@ import com.kodex.guide.ui.theme.Orange
             }
         },
         confirmButton = {
-            ConsentButton(
+            CancelButton(
                 confirmText = "Подключить",
                 onConfirm = onConfirm,
                 dismissText = "Отмена",
