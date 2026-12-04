@@ -1,9 +1,11 @@
 package com.kodex.guide.presentation.home
 
 import android.util.Log
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.paging.PagingData
@@ -98,6 +100,10 @@ class HomeViewModel @Inject constructor(
     val isFilterByTitle = mutableStateOf(true)
     var showTabOneOrTo = mutableStateOf(false)
     val selectedBottomItemState = mutableIntStateOf(BottomMenuItem.Home.titleId)
+    // === ЛОГИКА ДЛЯ ТАРАСА ===
+    var tarasAnswer by mutableStateOf<String?>(null)
+    var tarasLoading by mutableStateOf(false)
+    var tarasError by mutableStateOf<String?>(null)
 
     // ✅ профиль для DrawerHeader
     val headerUser = mutableStateOf<User?>(null)
@@ -122,10 +128,12 @@ class HomeViewModel @Inject constructor(
     private val debounceSearchFlow = searchStateFlow
         .debounce(500)
         .distinctUntilChanged()
+    // Добавьте состояние рядом с bookToDelete
 
     // ✅ Желательный тариф для установки после регистрации
     val desiredRole = mutableStateOf<UserRole?>(null)
     val bookToDelete = mutableStateOf<Book?>(null)
+    val isDeleting = mutableStateOf(false) // <--- ДОБАВИТЬ ЭТО
 
     // ✅ Показ бокового меню
 
@@ -139,6 +147,7 @@ class HomeViewModel @Inject constructor(
     // События для UI
     private val _paymentEvents = Channel<PaymentResult>(Channel.BUFFERED)
     val paymentEvents = _paymentEvents.receiveAsFlow()
+
 
     // Функция оплаты
     fun processPayment(tariff: UserRole) {
@@ -174,7 +183,9 @@ class HomeViewModel @Inject constructor(
         bookToDelete.value = book
     }
     fun onDeleteDialogDismissed() {
-        bookToDelete.value = null
+        if (!isDeleting.value) {
+            bookToDelete.value = null
+        }
     }
     private val savedKeysFlow: StateFlow<Set<String>> = observeSavedKeysUseCase()
         .stateIn(
@@ -598,17 +609,25 @@ class HomeViewModel @Inject constructor(
 
     fun deleteBook() {
         val book = bookToDelete.value ?: return
+        if (isDeleting.value) return // Защита от двойного клика
+
+        isDeleting.value = true
         sendUiState(MainUiState.Loading)
         viewModelScope.launch {
-            booksRepo.deleteBook(book).fold(
-                onSuccess = {
-                    updateChangedBook(book, isDeleted = true)
-                    bookToDelete.value = null
-                    sendUiState(MainUiState.Success) },
-                onFailure = { error ->
-                    sendUiState(MainUiState.Error(error.message ?: "Unknown error"))
-                }
-            )
+            try {
+                booksRepo.deleteBook(book).fold(
+                    onSuccess = {
+                        updateChangedBook(book, isDeleted = true)
+                        bookToDelete.value = null
+                        sendUiState(MainUiState.Success)
+                    },
+                    onFailure = { error ->
+                        sendUiState(MainUiState.Error(error.message ?: "Unknown error"))
+                    }
+                )
+            } finally {
+                isDeleting.value = false
+            }
         }
     }
 

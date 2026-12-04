@@ -5,6 +5,7 @@ import com.kodex.guide.data.mapper.MyPostMapper
 import com.kodex.guide.data.mapper.toBannerDTO
 import com.kodex.guide.data.mapper.toBannerEntity
 import com.kodex.guide.data.mapper.toBookDTO
+import com.kodex.guide.data.mapper.toDomain
 import com.kodex.guide.data.source.remote.FirebaseBooksDataSource
 import com.kodex.guide.domain.model.Book
 import com.kodex.guide.domain.repository.MyPostsRepo
@@ -34,12 +35,28 @@ class MyPostsRepositoryImpl @Inject constructor(
             .map { entities -> entities.map { MyPostMapper.entityToDomain(it) } }
             .flowOn(Dispatchers.IO)
 
-    // ✅ Достаем Entity и мапим в Book
+    override suspend fun getPost(key: String): Result<Book?> = runCatching {
+        withContext(Dispatchers.IO) {
+            // 1. Локально (Room) — быстро, есть у автора на его устройстве
+            dao.getPostByKey(key)?.let { entity ->
+                return@withContext MyPostMapper.entityToDomain(entity)
+            }
+
+            // 2. Fallback: Firestore — для админа, чужого поста, переустановки
+            remote.getBookByKey(key)?.let { dto ->
+                return@withContext dto.toDomain()   // ← ваш маппер BookDTO → Book
+            }
+
+            // 3. Нигде нет
+            null
+        }
+    }
+  /*  // ✅ Достаем Entity и мапим в Book
     override suspend fun getPost(key: String): Result<Book?> = runCatching {
         withContext(Dispatchers.IO) {
             dao.getPostByKey(key)?.let { MyPostMapper.entityToDomain(it) }
         }
-    }
+    }*/
 
 
     override suspend fun saveSample(book: Book): Result<Book> = runCatching {

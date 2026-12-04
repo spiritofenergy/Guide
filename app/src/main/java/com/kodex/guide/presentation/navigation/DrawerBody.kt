@@ -243,12 +243,15 @@ fun DrawerBody(
                         onCloseDrawer()
                     }
                 )
-
+            }
                 DrawerMenuItem(
                     iconDrawableId = Icons.Default.Payment,
                     text = categoryAdmin[2],
                     onItemClick = {
-                        viewModelHome.onAuthButtonClick()
+                        viewModelHome.showLogoutTariffDialog()
+                        //  viewModelHome.showLogoutTariffDialog()
+                        //  viewModelHome.showAuthDialog.value = true
+                        //   viewModelHome.onAuthButtonClick()
                         onCloseDrawer()
                     }
                 )
@@ -267,7 +270,7 @@ fun DrawerBody(
             }
         }
     }
-}
+
 
 @Composable
 fun DrawerCategoryItem(

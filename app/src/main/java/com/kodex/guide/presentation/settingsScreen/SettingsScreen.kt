@@ -90,31 +90,13 @@ fun SettingsScreen(
     var pendingDrawerState by remember { mutableStateOf<Boolean?>(null) }
     val context = LocalContext.current
     val categoryAdmin = stringArrayResource(id = R.array.category_admin)
-    val settings_address = stringResource(R.string.settings_address)
-    val nameLabel = stringResource(R.string.name)
-    val phone_number = stringResource(R.string.phone_number)
-    val personal_data = stringResource(R.string.settings_personal_data)
-    val password = stringResource(R.string.password)
+
     val delete_account = stringResource(R.string.settings_delete_account)
     // Отслеживаем showAuthDialog
     val showAuthDialog by viewModelHome.showAuthDialog
 
- /*   LaunchedEffect(Unit) {
-        viewModel.getSettings()
-        viewModel.settingsBundleState.collect { settingsData ->
-            dropDownMenuSelectedOptions.value[DropDownMenuType.IMAGE_FORMAT] =
-                settingsData.userSettingsData.imageFormat
-            dropDownMenuSelectedOptions.value[DropDownMenuType.IMAGE_QUALITY] =
-                settingsData.userSettingsData.quality
-            dropDownMenuSelectedOptions.value[DropDownMenuType.IMAGE_SIZE] =
-                settingsData.userSettingsData.size
-        }
-    }*/
-    // ✅ ДОБАВЛЕННЫЙ БЛОК: Автоматически показываем диалог тарифов при входе
-    LaunchedEffect(Unit) {
-        viewModelHome.showAuthDialog.value = true
-        viewModelHome.isLogoutDialog.value = false
-    }
+
+
     SettingsRestartDialog(
         showDialog = showConfirmDeleteDialog,
         onDismiss = { showConfirmDeleteDialog = false },

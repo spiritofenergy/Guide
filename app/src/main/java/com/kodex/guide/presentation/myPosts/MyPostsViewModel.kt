@@ -206,6 +206,28 @@ class MyPostsViewModel @Inject constructor(
                 .launchIn(viewModelScope)
         }
     }
+    fun loadForEdit(key: String) {
+        if (key.isEmpty()) return
+        Log.d("MyPostDebug", "loadForEdit: key=$key")
+        viewModelScope.launch {
+            getMyPost(key).fold(
+                onSuccess = { book ->
+                    Log.d("MyPostDebug", "loadForEdit: book=$book")
+                    if (book == null) {
+                        emitToast("Пост не найден")
+                        // опционально: onBack() через событие
+                    } else {
+                        _editPost.value = book
+                    }
+                },
+                onFailure = { error ->
+
+                    emitToast("Ошибка загрузки: ${error.message}")
+                }
+            )
+        }
+    }
+/*
 
     fun loadForEdit(key: String) {
         if (key.isEmpty()) return
@@ -214,6 +236,7 @@ class MyPostsViewModel @Inject constructor(
                 _editPost.value = it
             }.onFailure {
                 emitToast("Ошибка загрузки: ${it.message}") } } }
+*/
 
 
     /**

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -20,7 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.kodex.guide.presentation.components.FlatButton
+import com.kodex.guide.ui.theme.ColorBlue
 import com.kodex.guide.ui.theme.GreenSea
+import com.kodex.guide.ui.theme.Orange
 import com.kodex.guide.ui.theme.Premium
 import com.kodex.guide.ui.theme.TextGray
 
@@ -101,47 +105,38 @@ fun TariffDialog(
                     Button(
                         onClick = onNextTariffClick,
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = TextGray.copy(alpha = 0.4f),
-                            contentColor = Color.White
-                        )
-                    ) {
+                            contentColor = Color.White)) {
                         // Если переход бесплатный, добавляем пометку "Бесплатно"
                         val freeSuffix = if (!nextRequiresPayment) " Бесплатно" else ""
-                        Text("«$nextRoleName»$freeSuffix")
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
+                        Text("«$nextRoleName»$freeSuffix" + " \n 5 объявлений в месяц") }
+                    Spacer(modifier = Modifier.height(8.dp)) }
 
                 // 2. BUSINESS — зелёная кнопка
                 if (showBusinessButton) {
                     Button(
                         onClick = onBusinessClick,
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = GreenSea,
                             contentColor = Color.White
-                        )
-                    ) {
-                        Text("«Бизнес» - 350р/мес")
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
+                        )) { Text("«Бизнес» - 350р/3 мес" + "\n до 25 активных объявлений") }
+                    Spacer(modifier = Modifier.height(8.dp)) }
 
                 // 3. PREMIUM — фиолетовая кнопка
                 if (showPremiumButton) {
                     Button(
                         onClick = onPremiumClick,
                         modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Premium,
-                            contentColor = Color.White
-                        )
-                    ) {
-                        Text("«$premiumRoleName» - 2500р/год")
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
+                            contentColor = Color.White)) {
+                        Text("«$premiumRoleName» - 2500р/год" + "\n 250 объявлений в год") }
+                    Spacer(modifier = Modifier.height(8.dp)) }
 
                 Spacer(modifier = Modifier.height(4.dp))
 
@@ -150,14 +145,29 @@ fun TariffDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (showGuestButton) {
-                        TextButton(onClick = onLogoutClick) {
+                        FlatButton(
+                            text = "Гостевой",
+                            onClick = onLogoutClick,
+                            contentColor = Orange,
+                            height = 40.dp,
+                            shape = RoundedCornerShape(percent = 50)
+                        )
+                     /*   TextButton(onClick = onLogoutClick) {
                             Text("Гостевой")
-                        }
+
+                        }*/
                         Spacer(modifier = Modifier.width(8.dp))
                     }
-                    TextButton(onClick = onDismiss) {
+                    FlatButton(
+                        text = "Отмена",
+                        onClick = onDismiss,
+                        contentColor = ColorBlue, // Или Orange, в зависимости от дизайна
+                        height = 40.dp,
+                        shape = RoundedCornerShape(percent = 50)
+                    )
+                  /*  TextButton(onClick = onDismiss) {
                         Text("Отмена")
-                    }
+                    }*/
                 }
             }
         },

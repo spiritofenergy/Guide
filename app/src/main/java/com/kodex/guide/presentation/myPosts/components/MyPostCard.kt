@@ -117,7 +117,7 @@ fun MyPostCard(
                         Spacer(Modifier.width(8.dp))
                         StatusBadge(isUploaded = book.isUploaded)
                     }
-                    Spacer(Modifier.height(4.dp))
+                 /*   Spacer(Modifier.height(4.dp))
                     if (book.openingHours.isNotBlank()) {
                         Text(
                             text = book.openingHours,
@@ -125,7 +125,7 @@ fun MyPostCard(
                             color = Color.Gray
                         )
                         Spacer(Modifier.height(4.dp))
-                    }
+                    }*/
 
                     // Форматируем дату удаления
 

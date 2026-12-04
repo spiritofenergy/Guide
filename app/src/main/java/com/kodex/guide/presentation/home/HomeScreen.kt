@@ -71,8 +71,10 @@ import com.kodex.guide.presentation.navigation.MainTopBar
 import com.kodex.guide.presentation.navigation.NavRoutes
 import com.kodex.guide.presentation.payment.TariffPaymentBottomSheet
 import com.kodex.guide.presentation.payment.ShowTariffDialog
+import com.kodex.guide.presentation.taras_ai.TarasAssistantBottomSheet
 import com.kodex.guide.ui.dialods.FilterDialog
 import com.kodex.guide.ui.theme.Orange
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -112,12 +114,13 @@ fun HomeScreen(
     val ratingsByBook by viewModel.ratingsByBook.collectAsStateWithLifecycle()
     val banners by viewModel.banners.collectAsStateWithLifecycle()
     var isUserRefreshing by remember { mutableStateOf(false) }
-
+    var showTarasSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val categoryList = stringArrayResource(id = R.array.category_drawer)
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
     val bookToDelete by viewModel.bookToDelete
+    val isDeleting by viewModel.isDeleting // <--- ДОБАВИТЬ ЭТУ СТРОКУ
     val isAuthorState = remember { mutableStateOf(false) }
     var showFilterDialog by remember { mutableStateOf(false) }
     val books = viewModel.books.collectAsLazyPagingItems()
@@ -142,7 +145,10 @@ fun HomeScreen(
             }
         }
     }
-
+    LaunchedEffect(Unit) {
+        delay(500) // Задержка 1.5 сек, чтобы пользователь увидел главный экран
+        showTarasSheet = true
+    }
     LaunchedEffect(books.itemSnapshotList, savedPosts, lastDisplayedBooks) {
         viewModel.loadRatingsForBooks(
             (books.itemSnapshotList.items + savedPosts + lastDisplayedBooks)
@@ -375,14 +381,17 @@ fun HomeScreen(
                             viewModel.getAllBooksFromCategory(category = BookCategories.ALL)
                         },
                         onSettingsClick = {
-                            // ✅ Сначала показываем диалог тарифов
-                            viewModel.showAuthDialog.value = true
-                            viewModel.isLogoutDialog.value = false
-
-                            onSettingsClick()
                             viewModel.selectedBottomItemState.intValue =
                                 BottomMenuItem.Settings.titleId
+                            if (userRole == UserRole.ANONYMOUS ) {
+                                // Анонимусам — только диалог тарифов, без перехода
+                                viewModel.showAuthDialog.value = true
+                                viewModel.isLogoutDialog.value = false
+                            } else {
+                                // Авторизованным — переход на SettingsScreen
+                                onSettingsClick()
 
+                            }
                         },
                         onSavedClick = {
                             viewModel.selectedBottomItemState.intValue = BottomMenuItem.Saved.titleId
@@ -404,6 +413,7 @@ fun HomeScreen(
                 )
                 if (bookToDelete != null) {
                     DeleteBookDialog(
+                        isDeleting = isDeleting,
                         onDismiss = { viewModel.onDeleteDialogDismissed() },
                         onConfirm = { viewModel.deleteBook() }
                     )
@@ -428,7 +438,8 @@ fun HomeScreen(
                         )
                     }
                 ) {
-                    val isSavedTabSelected = viewModel.selectedBottomItemState.intValue == BottomMenuItem.Saved.titleId
+                    val isSavedTabSelected =
+                        viewModel.selectedBottomItemState.intValue == BottomMenuItem.Saved.titleId
 
                     if (isSavedTabSelected) {
                         // ==========================================
@@ -455,11 +466,15 @@ fun HomeScreen(
                                         titleIndex = book.categoryIndex,
                                         showEditButton = isAdmin, // ✅ Используем готовую переменную
                                         book = book,
-                                       // ratings = ratingsByBook[book.key] ?: book.ratingsList,
+                                        // ratings = ratingsByBook[book.key] ?: book.ratingsList,
                                         isSaved = true,
                                         onBookClick = { bk -> onBookClick(bk) },
                                         onEditClick = { onBookEditClick(it) },
-                                        onDeleteClick = { bookToDelete -> viewModel.onDeleteRequested(bookToDelete) },
+                                        onDeleteClick = { bookToDelete ->
+                                            viewModel.onDeleteRequested(
+                                                bookToDelete
+                                            )
+                                        },
                                         onSavedRoomClick = { savedViewModel.toggle(book) }
                                     )
                                     Spacer(Modifier.padding(5.dp))
@@ -492,10 +507,18 @@ fun HomeScreen(
                                         BannerSlider(
                                             banners = banners,
                                             onBannerClick = { banner ->
-                                                val postKeyToOpen = if (banner.postKey.isNotEmpty()) banner.postKey else banner.key
-                                                Log.d("BannerTrace", "1. Клик по баннеру. banner.key=${banner.key}," +
-                                                        " banner.postKey=${banner.postKey} -> Отправляем в Nav: $postKeyToOpen")
-                                                navController.navigate(NavRoutes.DetailNavObject(bookId = postKeyToOpen))
+                                                val postKeyToOpen =
+                                                    if (banner.postKey.isNotEmpty()) banner.postKey else banner.key
+                                                Log.d(
+                                                    "BannerTrace",
+                                                    "1. Клик по баннеру. banner.key=${banner.key}," +
+                                                            " banner.postKey=${banner.postKey} -> Отправляем в Nav: $postKeyToOpen"
+                                                )
+                                                navController.navigate(
+                                                    NavRoutes.DetailNavObject(
+                                                        bookId = postKeyToOpen
+                                                    )
+                                                )
                                             }
                                         )
                                     }
@@ -508,7 +531,7 @@ fun HomeScreen(
                                         items = books.itemSnapshotList.items,
                                         key = { it.key }
                                     ) { book ->
-                                       // val isSaved = savedKeys.contains(book.key)
+                                        // val isSaved = savedKeys.contains(book.key)
                                         BookListItemUi(
                                             heightValue = if (viewModel.showTabOneOrTo.value) 1 else 2,
                                             titleIndex = book.categoryIndex,
@@ -518,7 +541,11 @@ fun HomeScreen(
                                             isSaved = true,
                                             onBookClick = { bk -> onBookClick(bk) },
                                             onEditClick = { onBookEditClick(it) },
-                                            onDeleteClick = { bookToDelete -> viewModel.onDeleteRequested(bookToDelete) },
+                                            onDeleteClick = { bookToDelete ->
+                                                viewModel.onDeleteRequested(
+                                                    bookToDelete
+                                                )
+                                            },
                                             onSavedRoomClick = { savedViewModel.toggle(book) }
                                         )
 
@@ -529,7 +556,7 @@ fun HomeScreen(
                                         items = lastDisplayedBooks,
                                         key = { it.key }
                                     ) { book ->
-                                       // val isSaved = savedKeys.contains(book.key)
+                                        // val isSaved = savedKeys.contains(book.key)
                                         BookListItemUi(
                                             heightValue = if (viewModel.showTabOneOrTo.value) 1 else 2,
                                             titleIndex = book.categoryIndex, // Получаем индекс категории из бд,
@@ -539,7 +566,11 @@ fun HomeScreen(
                                             //isSaved = isSaved,
                                             onBookClick = { bk -> onBookClick(bk) },
                                             onEditClick = { onBookEditClick(it) },
-                                            onDeleteClick = { bookToDelete -> viewModel.onDeleteRequested(bookToDelete) },
+                                            onDeleteClick = { bookToDelete ->
+                                                viewModel.onDeleteRequested(
+                                                    bookToDelete
+                                                )
+                                            },
                                             onSavedRoomClick = { savedViewModel.toggle(book) }
                                         )
                                     }
@@ -557,6 +588,14 @@ fun HomeScreen(
 
                     ShowTariffDialog(viewModel, userRole)
 
+                    // 👇 ДОБАВЛЯЕМ ВЫЗОВ ТАРАСА
+                    if (showTarasSheet) {
+                        TarasAssistantBottomSheet(
+                            onDismiss = { showTarasSheet = false }
+                        )
+                    }
+                }
+                        // ...
                     // Обёртка для отображения bottom sheet
                     if (showPaymentSheet.value) {
                         TariffPaymentBottomSheet(
@@ -567,9 +606,8 @@ fun HomeScreen(
                             }
                         )
                     }
-
                 }
             }
         }
     }
-}
+

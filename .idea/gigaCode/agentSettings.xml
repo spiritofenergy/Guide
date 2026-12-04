@@ -24,6 +24,21 @@
         <Execute>
           <option name="pattern" value="cd *" />
         </Execute>
+        <Execute>
+          <option name="pattern" value="E:\24\Guide\gradlew.bat :app:compileDebugKotlin" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value=".\gradlew.bat :app:compileDebugKotlin --no-daemon 2&gt;&amp;1" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value=".\gradlew.bat :app:compileDebugKotlin --no-daemon" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value=".\gradlew.bat :app:compileDebugKotlin --no-daemon --no-daemon" />
+        </Execute>
+        <Execute>
+          <option name="pattern" value="powershell -Command &quot;Get-Content 'E:\24\Guide\app\src\main\java\com\kodex\guide\presentation\payment\TariffDialog.kt' | Select-String -Pattern 'dismissButton' -Context 0,2&quot;" />
+        </Execute>
       </list>
     </option>
   </component>
