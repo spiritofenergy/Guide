@@ -24,7 +24,7 @@
 
     <!-- BottomMenu-->
     <string name="home">Главная</string>
-    <string name="faves">Избранное</string>
+    <string name="taras">Тарас</string>
     <string name="settings">Настройки</string>
     <string name="saved">Сохраненные</string>
     <string name="news">Новости</string>

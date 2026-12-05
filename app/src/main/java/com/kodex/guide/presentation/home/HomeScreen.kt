@@ -380,6 +380,9 @@ fun HomeScreen(
                             viewModel.selectedBottomItemState.intValue = BottomMenuItem.Home.titleId
                             viewModel.getAllBooksFromCategory(category = BookCategories.ALL)
                         },
+                        onTarasClick = {
+                            showTarasSheet = true
+                        },
                         onSettingsClick = {
                             viewModel.selectedBottomItemState.intValue =
                                 BottomMenuItem.Settings.titleId
