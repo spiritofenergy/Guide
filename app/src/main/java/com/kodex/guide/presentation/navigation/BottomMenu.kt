@@ -18,11 +18,13 @@ fun BottomMenu(
     onCategoryClick: (BookCategories)-> Unit = {},
     onHomeClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
+    onTarasClick: () -> Unit = {},
     onSavedClick: () -> Unit = {}
 ) {
     val items = listOf(
         BottomMenuItem.Home,
         BottomMenuItem.Saved,
+        BottomMenuItem.Taras,
         BottomMenuItem.Settings
     )
 
@@ -39,7 +41,7 @@ fun BottomMenu(
                     when (item.titleId) {
                         BottomMenuItem.Home.titleId -> onHomeClick()
                         BottomMenuItem.Saved.titleId -> onSavedClick()
-
+                        BottomMenuItem.Taras.titleId -> onTarasClick()
                         BottomMenuItem.Settings.titleId -> onSettingsClick()
                     }
                 },

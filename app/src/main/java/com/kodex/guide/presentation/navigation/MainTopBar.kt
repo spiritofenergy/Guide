@@ -54,6 +54,10 @@ import com.kodex.guide.ui.theme.ColorBlue
 import com.kodex.guide.ui.theme.DarkBlue
 import com.kodex.guide.ui.theme.GuideTheme
 import com.kodex.guide.ui.theme.Orange
+import android.Manifest
+import android.content.pm.PackageManager
+import android.widget.Toast
+import androidx.core.content.ContextCompat
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -74,7 +78,7 @@ fun MainTopBar(
     val focusRequester = remember { FocusRequester() }
     val keyboardController = LocalSoftwareKeyboardController.current
     val context = LocalContext.current
-    
+
     // Читаем showDrawer из preferences
     val pref: HomeViewModel = hiltViewModel()
     val currentShowDrawer by pref.showDrawer.collectAsStateWithLifecycle()
@@ -255,9 +259,71 @@ fun MainTopBar(
         }
     }
 }
+// В MainTopBar.kt (в самом низу)
+
+
+// ... (убедитесь, что эти импорты добавлены)
 
 @Composable
-private fun VoiceInputButton(
+fun VoiceInputButton( // 👈 Убрали private
+    onResult: (String) -> Unit
+) {
+    val context = LocalContext.current
+
+    val launcher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            val matches = result.data?.getStringArrayListExtra(
+                android.speech.RecognizerIntent.EXTRA_RESULTS
+            )
+            matches?.firstOrNull()?.let { text ->
+                onResult(text)
+            }
+        }
+    }
+
+    val startVoiceInput = {
+        val intent = android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
+            putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "Говорите...")
+        }
+        try {
+            launcher.launch(intent)
+        } catch (e: Exception) {
+            Toast.makeText(context, "Голосовой ввод недоступен", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    // 👇 Добавляем обработку разрешений
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) startVoiceInput()
+        else Toast.makeText(context, "Нужно разрешение на микрофон", Toast.LENGTH_SHORT).show()
+    }
+
+    IconButton(
+        onClick = {
+            val permissionCheck = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
+            if (permissionCheck == PackageManager.PERMISSION_GRANTED) {
+                startVoiceInput()
+            } else {
+                permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        }
+    ) {
+        Icon(
+            imageVector = Icons.Default.Mic,
+            contentDescription = "Голосовой ввод",
+            tint = Orange
+        )
+    }
+}
+/*
+@Composable
+fun VoiceInputButton(
     onResult: (String) -> Unit
 ) {
     val launcher = rememberLauncherForActivityResult(
@@ -289,7 +355,7 @@ private fun VoiceInputButton(
             tint = Orange
         )
     }
-}
+}*/
 
 @Preview(showBackground = true, name = "Main top bar")
 @Composable
