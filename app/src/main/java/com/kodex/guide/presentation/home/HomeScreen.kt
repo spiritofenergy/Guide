@@ -1,4 +1,5 @@
 package com.kodex.guide.presentation.home
+import com.kodex.guide.presentation.taras_ai.TarasPrefs
 
 import android.content.res.Configuration
 import android.util.Log
@@ -116,6 +117,7 @@ fun HomeScreen(
     var isUserRefreshing by remember { mutableStateOf(false) }
     var showTarasSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val tarasPrefs = remember { TarasPrefs(context) }
     val categoryList = stringArrayResource(id = R.array.category_drawer)
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
@@ -147,7 +149,9 @@ fun HomeScreen(
     }
     LaunchedEffect(Unit) {
         delay(500) // Задержка 1.5 сек, чтобы пользователь увидел главный экран
-        showTarasSheet = true
+        if (tarasPrefs.shouldShow()) {
+            showTarasSheet = true
+        }
     }
     LaunchedEffect(books.itemSnapshotList, savedPosts, lastDisplayedBooks) {
         viewModel.loadRatingsForBooks(

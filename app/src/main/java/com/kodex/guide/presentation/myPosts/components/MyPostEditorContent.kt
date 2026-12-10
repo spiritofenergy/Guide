@@ -111,13 +111,17 @@ fun MyPostEditorContent(
         )
 
         // AI Кнопка
-        Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), horizontalArrangement = if (isGeneratingDescription) Arrangement.Center else Arrangement.Start, verticalAlignment = Alignment.CenterVertically) {
+        Row(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            horizontalArrangement = if (isGeneratingDescription) Arrangement.Center else Arrangement.Start,
+            verticalAlignment = Alignment.CenterVertically) {
             if (isGeneratingDescription) {
                 CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 4.dp, color = ColorBlue)
                 Spacer(Modifier.width(8.dp))
                 Text("Генерация…", color = ColorBlue)
             } else {
-                TextButton(enabled = formState.title.isNotBlank(), onClick = onGenerateDescription, colors = ButtonDefaults.textButtonColors(contentColor = ColorBlue, disabledContentColor = ColorBlue)) {
+                TextButton(enabled = formState.title.isNotBlank(),
+                    onClick = onGenerateDescription, colors = ButtonDefaults.textButtonColors(contentColor = ColorBlue,
+                        disabledContentColor = ColorBlue)) {
                     Icon(Icons.Default.AutoAwesome, contentDescription = null)
                     Spacer(Modifier.width(4.dp))
                     Text("Сгенерировать описание AI")

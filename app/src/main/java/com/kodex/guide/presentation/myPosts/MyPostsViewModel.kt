@@ -268,6 +268,20 @@ class MyPostsViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 var book = state.toBook()
+                // 👇 1. ДОСТАЕМ EMAIL ИЗ ПАМЯТИ (PreferenceDataSource) 👇
+                val currentUserEmail = preferenceDataSource.getEmail(PreferenceDataSource.EMAIL_KEY, "")
+                // 👇 2. ПОДСТАВЛЯЕМ ЕГО В ОБЪЕКТ 👇
+                book = book.copy(email = currentUserEmail)
+                // Если это РЕДАКТИРОВАНИЕ старого поста:
+                _editPost.value?.let { original ->
+                    book = book.copy(
+                        key = original.key,
+                        isUploaded = original.isUploaded,
+                        timeStamp = original.timeStamp,
+                        // Сохраняем старый email, если он был. Если пустой — берем текущий.
+                        email = original.email.ifBlank { currentUserEmail }
+                    )
+                }
                 _editPost.value?.let { original ->
                     book = book.copy(
                         key = original.key,

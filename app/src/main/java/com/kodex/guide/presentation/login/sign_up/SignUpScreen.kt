@@ -24,6 +24,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kodex.guide.R
 import com.kodex.guide.presentation.navigation.NavRoutes
 import com.kodex.guide.presentation.login.LoginButton
+import com.kodex.guide.presentation.myPosts.components.ValidationDialog
+import com.kodex.guide.presentation.myPosts.components.capitalizeFirst
 
 @Composable
 fun SignUpScreen(
@@ -72,16 +74,15 @@ fun SignUpScreen(
             fontFamily = FontFamily.Serif
         )
 
-
         Spacer(modifier = Modifier.height(40.dp))
         //User name
-            RoundedCornerTextField(
-                text = viewModel.nameState.value,
-                label = stringResource(R.string.user_name),
-                isPassword = false
-            ) {
-                viewModel.nameState.value = it
-            }
+        RoundedCornerTextField(
+            text = viewModel.nameState.value,
+            label = stringResource(R.string.user_name),
+            isPassword = false
+        ) { newValue ->
+            viewModel.nameState.value = newValue.capitalizeFirst()
+        }
         Spacer(modifier = Modifier.height(5.dp))
         //Telephone
         RoundedCornerTextField(
@@ -95,7 +96,7 @@ fun SignUpScreen(
         //email
         RoundedCornerTextField(
                 text = viewModel.emailState.value,
-                label = stringResource(R.string.login),
+                label = stringResource(R.string.email),
                 isPassword = false
             ) {
                 viewModel.emailState.value = it
@@ -111,14 +112,20 @@ fun SignUpScreen(
                 }
 
                 Spacer(modifier = Modifier.height(5.dp))
-
-            if (viewModel.errorState.value.isNotEmpty()) {
+        // 👇 ДОБАВЬТЕ ЭТОТ БЛОК
+        if (viewModel.validationErrors.value.isNotEmpty()) {
+            ValidationDialog(
+                errors = viewModel.validationErrors.value,
+                onDismiss = { viewModel.validationErrors.value = emptyList() } // Закрываем и очищаем ошибки
+            )
+        }
+          /*  if (viewModel.errorState.value.isNotEmpty()) {
                 Text(
                     text = viewModel.errorState.value,
                     color = Color.White,
                     textAlign = TextAlign.Center
                 )
-            }
+            }*/
             LoginButton(
                 text = stringResource(R.string.enter)
             ) {

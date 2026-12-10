@@ -15,6 +15,8 @@ data class BookDTO(
     val openingHours: String = "",
     val categoryIndex: Int = BookCategories.OTHER.id,
     val imageUrl: String = "",
+    val gallery: String = "",
+    val email: String = "",
     val isFavorite: Boolean = false,
     val isAuthor: Boolean = false,
     val authorRole: Int = 0,  // ✅ Роль автора (UserRole.level)
@@ -27,7 +29,6 @@ data class BookDTO(
     val flat: String = "",
     val location: Boolean = false,
     val delivery: Boolean = false,
-   // val uploaded: Boolean = false,
     val payment: Boolean = false,
     val ratingsList: List<Int> = emptyList(),
     val latitude: Any? = null,
