@@ -13,6 +13,7 @@ import com.kodex.guide.presentation.navigation.NavRoutes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.launch
+import com.kodex.guide.domain.usecase.isValidRussianPhoneNumber
 
 
 @HiltViewModel
@@ -22,8 +23,9 @@ class SingUpViewModel @Inject constructor(
     private val preferenceDataSource: PreferenceDataSource
 ) : ViewModel() {
     val currentUser = mutableStateOf<User?>(null)
+    val validationErrors = mutableStateOf<List<String>>(emptyList()) // 👈 Добавьте это
 
-    val errorState = mutableStateOf("")
+   // val errorState = mutableStateOf("")
     val successState = mutableStateOf(false)
     val emailState = mutableStateOf("")
     val passwordState = mutableStateOf("")
@@ -33,35 +35,59 @@ class SingUpViewModel @Inject constructor(
     fun signUp(
         onSignUpSuccess: (NavRoutes.HomeDataObject) -> Unit
     ) = viewModelScope.launch {
-        val authResult = authRepo.signUp(emailState.value, passwordState.value)
 
-        authResult.fold(
-            onSuccess = { user ->
-                val userWithName = user.copy(userName = nameState.value)
-                authRepo.createUserProfile(userWithName)
-                // Сохраняем персональные данные в Firestore
-                val insertResult = firebaseUserSettingsDataSource.insertPersonalData(
-                    personalData = PersonalDataDTO(
-                        nameState.value,
-                        phoneState.value,))
-                // ВАЖНО: обрабатываем результат сохранения
-                insertResult.fold(
-                    onSuccess = {
-                        // Успех — переходим на главный экран
-                        onSignUpSuccess(NavRoutes.HomeDataObject(user.uid, user.email))
-                    },
-                    onFailure = { exception ->
-                        // Ошибка сохранения — показываем пользователю
-                        errorState.value = "Ошибка сохранения: ${exception.message}"
-                        Log.e("SignUp", "Не удалось сохранить данные", exception)
-                    }
-                )
-            },
-            onFailure = { exception ->
-                errorState.value = exception.message ?: "Unknown error"
+            // 1. Собираем ВСЕ ошибки в один список
+            val errors = mutableListOf<String>()
+
+            if (nameState.value.isBlank()) errors.add("Введите имя")
+            if (emailState.value.isBlank()) errors.add("Введите логин (email)")
+            if (passwordState.value.isBlank()) errors.add("Введите пароль")
+            else if (passwordState.value.length < 6) errors.add("Пароль должен быть не менее 6 символов")
+
+            if (phoneState.value.isBlank()) {
+                errors.add("Введите номер телефона")
+            } else if (!isValidRussianPhoneNumber(phoneState.value)) {
+                errors.add("Введите корректный номер телефона: 10 цифр или +7/8 и 10 цифр")
             }
-        )
-    }
+
+            // 2. Если есть ошибки — показываем диалог и останавливаемся
+            if (errors.isNotEmpty()) {
+                validationErrors.value = errors
+                return@launch
+            }
+
+            // 3. Если ошибок нет — очищаем список и идем в Firebase
+            validationErrors.value = emptyList()
+
+            val authResult = authRepo.signUp(emailState.value, passwordState.value)
+
+            authResult.fold(
+                onSuccess = { user ->
+                    val userWithName = user.copy(userName = nameState.value)
+                    authRepo.createUserProfile(userWithName)
+
+                    val insertResult = firebaseUserSettingsDataSource.insertPersonalData(
+                        personalData = PersonalDataDTO(nameState.value, phoneState.value)
+                    )
+
+                    insertResult.fold(
+                        onSuccess = {
+                            onSignUpSuccess(NavRoutes.HomeDataObject(user.uid, user.email))
+                        },
+                        onFailure = { exception ->
+                            // Ошибку из Firebase тоже показываем в диалоге
+                            validationErrors.value = listOf("Ошибка сохранения: ${exception.message}")
+                            Log.e("SignUp", "Не удалось сохранить данные", exception)
+                        }
+                    )
+                },
+                onFailure = { exception ->
+                    // Ошибку авторизации тоже показываем в диалоге
+                    validationErrors.value = listOf(exception.message ?: "Unknown error")
+                }
+            )
+        }
+
     fun saveLastName(){
         preferenceDataSource.saveName(PreferenceDataSource.NAME_KEY, nameState.value)
     }

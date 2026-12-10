@@ -22,7 +22,7 @@ sealed class BottomMenuItem(
     object Taras: BottomMenuItem(
         route = "taras",
         titleId = R.string.taras,   // Сюда нужно добавить строку в strings.xml
-        iconId = R.drawable.taras_icon   // Ваша картинка Тараса
+        iconId = R.drawable.taras_icon  // Ваша картинка Тараса
     )
     object Settings: BottomMenuItem(
         route = "setting",

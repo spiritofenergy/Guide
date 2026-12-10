@@ -16,7 +16,7 @@ import com.kodex.guide.domain.model.Book
     SavedEntity::class,
     BannerEntity::class,
     MyPostEntity::class],
-    version = 10, exportSchema = false)
+    version = 11, exportSchema = false)
 @TypeConverters(BookConverter::class)
 abstract class MainDb: RoomDatabase() {
 

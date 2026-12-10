@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -50,7 +51,7 @@ import com.kodex.guide.ui.theme.ColorBlue
 import com.kodex.guide.ui.theme.GuideTheme
 import kotlinx.coroutines.delay
 import java.util.Locale
-import androidx.compose.ui.platform.LocalInspectionMode // 👈 Добавьте этот импорт
+import androidx.compose.ui.semantics.Role
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,7 +67,10 @@ fun TarasAssistantBottomSheet(
     var question by remember { mutableStateOf("") }
     var tts by remember { mutableStateOf<TextToSpeech?>(null) }
     var isVoiceEnabled by remember { mutableStateOf(true) }
-
+    val tarasPrefs = remember { TarasPrefs(context) }
+    var dontShowAgain by remember {
+        mutableStateOf(tarasPrefs.dontShowAgain)
+    }
     // Инициализация TTS
     DisposableEffect(Unit) {
             var ttsEngine: TextToSpeech? = null
@@ -151,7 +155,10 @@ fun TarasAssistantBottomSheet(
     }
 
     ModalBottomSheet(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            tarasPrefs.dontShowAgain = dontShowAgain
+            onDismiss()
+        },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = Color.White,
         dragHandle = { BottomSheetDefaults.DragHandle() }
@@ -175,7 +182,9 @@ fun TarasAssistantBottomSheet(
                 if (finalQuestion.isNotBlank() && !isLoading) {
                     viewModel.askTaras(finalQuestion)
                 }
-            }
+            },
+            dontShowAgain = dontShowAgain,
+            onDontShowAgainChange = { dontShowAgain = it }
         )
     }
 }
@@ -193,7 +202,9 @@ fun TarasBottomSheetContent(
     isVoiceEnabled: Boolean,
     onToggleVoice: () -> Unit,
     onAsk: () -> Unit,
-    onVoiceResult: (String) -> Unit
+    onVoiceResult: (String) -> Unit,
+    dontShowAgain: Boolean = false,
+    onDontShowAgainChange: (Boolean) -> Unit = {}
 ) {
     // Состояния для выбора Тараса
     var showTarasSelector by remember { mutableStateOf(false) }
@@ -285,7 +296,7 @@ fun TarasBottomSheetContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(18.dp))
 
         // Заголовок и кнопка звука
         Row(
@@ -325,7 +336,7 @@ fun TarasBottomSheetContent(
             color = Color.Gray
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         // Поле ввода
         OutlinedTextField(
@@ -355,7 +366,11 @@ fun TarasBottomSheetContent(
                 .height(50.dp),
             enabled = !isLoading && question.isNotBlank(),
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = ColorBlue)
+            colors = ButtonDefaults.buttonColors(
+                containerColor = ColorBlue,
+                disabledContainerColor = ColorBlue.copy(alpha = 0.7f),
+                disabledContentColor = Color.White
+            ),
         ) {
             if (isLoading) {
                 CircularProgressIndicator(
@@ -367,6 +382,21 @@ fun TarasBottomSheetContent(
                 Text("Спросить Тараса", fontWeight = FontWeight.Bold)
             }
         }
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Image(
+            painter = painterResource(id = R.drawable.cuban_ornament), // 👈 Имя вашего файла
+            contentDescription = "Кубанский орнамент",
+            modifier = Modifier
+                .fillMaxWidth() // Растягиваем на всю ширину
+                .height(40.dp)  // 👈 Высота узора (подберите под свою картинку: 30, 40 или 50 dp)
+                .padding(horizontal = 48.dp), // Отступы по краям, чтобы узор не упирался в стенки
+            contentScale = ContentScale.FillWidth, // Растягивает картинку по ширине
+            alpha = 0.9f // Немного делаем прозрачным, чтобы не перетягивать внимание (по желанию)
+        )
+
+        Spacer(modifier = Modifier.height(4.dp))
+
 
         // Блок с ответом
         if (displayedAnswer.isNotEmpty() || isLoading || error != null) {
@@ -380,7 +410,7 @@ fun TarasBottomSheetContent(
                         ),
                         shape = RoundedCornerShape(16.dp)
                     )
-                    .padding(16.dp)
+                    .padding(16.dp),
             ) {
                 if (error != null) {
                     Text(text = error, color = Color.Red)
@@ -396,10 +426,43 @@ fun TarasBottomSheetContent(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(4.dp))
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(
+                    value = dontShowAgain,
+                    role = Role.Checkbox,
+                    onValueChange = onDontShowAgainChange
+                )
+                .padding(vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center, // 👈 Выравнивание по центру по горизонтали
+            verticalAlignment = Alignment.CenterVertically // Выравнивание по центру по вертикали
+
+                   // verticalAlignment = Alignment.CenterVertically
+        ) {
+            Checkbox(
+                checked = dontShowAgain,
+                onCheckedChange = null, // обработку делает toggleable
+                colors = CheckboxDefaults.colors(
+                    checkedColor = ColorBlue,
+                    checkmarkColor = Color.White
+                )
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Больше не показывать",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.Gray
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+       // ← существующий конец Column остаётся здесь
 
         // Рекламный блок
-        Box(
+       /* Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
@@ -416,70 +479,11 @@ fun TarasBottomSheetContent(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
-        }
-    }
+        }*/
+
+}
 }
 
-// ============================================================================
-// ПРЕВЬЮ (PREVIEW)
-// ============================================================================
 
-@Preview(showBackground = true, name = "Тарас - Начальный экран")
-@Composable
-fun PreviewTarasInitial() {
-    GuideTheme {
-        Surface(color = Color.White) {
-            TarasBottomSheetContent(
-                question = "",
-                onQuestionChange = {},
-                isLoading = false,
-                displayedAnswer = "",
-                error = null,
-                isVoiceEnabled = true,
-                onToggleVoice = {},
-                onAsk = {},
-                onVoiceResult = {}
-            )
-        }
-    }
-}
 
-@Preview(showBackground = true, name = "Тарас - Загрузка")
-@Composable
-fun PreviewTarasLoading() {
-    GuideTheme {
-        Surface(color = Color.White) {
-            TarasBottomSheetContent(
-                question = "Как продать машину?",
-                onQuestionChange = {},
-                isLoading = true,
-                displayedAnswer = "",
-                error = null,
-                isVoiceEnabled = true,
-                onToggleVoice = {},
-                onAsk = {},
-                onVoiceResult = {}
-            )
-        }
-    }
-}
 
-@Preview(showBackground = true, name = "Тарас - С ответом")
-@Composable
-fun PreviewTarasAnswer() {
-    GuideTheme {
-        Surface(color = Color.White) {
-            TarasBottomSheetContent(
-                question = "Как продать машину?",
-                onQuestionChange = {},
-                isLoading = false,
-                displayedAnswer = "Здоровеньки булы, друже! Чтобы продать машину, сделай хорошие фото и укажи честную цену. Я помогу написать цепляющее описание.",
-                error = null,
-                isVoiceEnabled = false,
-                onToggleVoice = {},
-                onAsk = {},
-                onVoiceResult = {}
-            )
-        }
-    }
-}

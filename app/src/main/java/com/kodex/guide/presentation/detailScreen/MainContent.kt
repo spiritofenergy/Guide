@@ -7,6 +7,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.util.Base64
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -248,11 +249,26 @@ fun MainContent(
                         icon = Icons.Default.Email,
                         label = "Email",
                         onClick = {
+                            val targetEmail = book.email.ifBlank { "ooozeeya1@yandex.ru" }
+
                             val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                data = Uri.parse("mailto:ooozeeya@yandex.ru")
+                                data = Uri.parse("mailto:$targetEmail")
+                                // Опционально: сразу подставляем тему письма
+                                putExtra(Intent.EXTRA_SUBJECT, "Объявление: ${book.title}")
                             }
-                            context.startActivity(intent)
+
+                            try {
+                                context.startActivity(intent)
+                            } catch (e: Exception) {
+                                Toast.makeText(context, "Не найдено приложение для почты", Toast.LENGTH_SHORT).show()
+                            }
                         }
+
+                          /*  val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                data = Uri.parse("mailto:ooozeeya@yandex.ru")
+                            }*/
+                           // context.startActivity(intent)
+                       // }
                     )
                     ActionButton(
                         icon = Icons.Default.Call,

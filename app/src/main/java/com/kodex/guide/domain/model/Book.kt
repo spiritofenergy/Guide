@@ -15,10 +15,12 @@ data class Book(
     val title: String ="",
     val description: String ="",
     val price: Int = 0,
+    val email: String = "",
     val telephone: String = "",
     val openingHours: String = "",
     val categoryIndex: Int = BookCategories.OTHER.id,
     val imageUrl: String = "",
+    val gallery: String = "",
     val address: String = "",
     val isAuthor: Boolean = false,
     val authorRole: Int = 0,  // ✅ Роль автора (UserRole.level)
