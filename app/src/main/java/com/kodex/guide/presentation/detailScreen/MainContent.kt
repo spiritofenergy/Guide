@@ -263,12 +263,6 @@ fun MainContent(
                                 Toast.makeText(context, "Не найдено приложение для почты", Toast.LENGTH_SHORT).show()
                             }
                         }
-
-                          /*  val intent = Intent(Intent.ACTION_SENDTO).apply {
-                                data = Uri.parse("mailto:ooozeeya@yandex.ru")
-                            }*/
-                           // context.startActivity(intent)
-                       // }
                     )
                     ActionButton(
                         icon = Icons.Default.Call,

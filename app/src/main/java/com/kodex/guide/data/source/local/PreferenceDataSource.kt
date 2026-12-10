@@ -25,9 +25,6 @@ class PreferenceDataSource @Inject constructor(
 ) {
     private val pref = context.getSharedPreferences(MAIN_PREF, Context.MODE_PRIVATE)
 
-    // ===== ОБРАЗЕЦ ОБЪЯВЛЕНИЯ (ранее черновик) =====
-
-    // Сохранить образец
     fun saveSampleAd(ad: PostSampleState) {
         pref.edit {
             putString(SAMPLE_AD_KEY, Json.encodeToString(ad))
