@@ -595,14 +595,14 @@ fun HomeScreen(
 
                     ShowTariffDialog(viewModel, userRole)
 
-                    // 👇 ДОБАВЛЯЕМ ВЫЗОВ ТАРАСА
-                    if (showTarasSheet) {
-                        TarasAssistantBottomSheet(
-                            onDismiss = { showTarasSheet = false }
-                        )
-                    }
+
                 }
-                        // ...
+                // 👇 ДОБАВЛЯЕМ ВЫЗОВ ТАРАСА
+                if (showTarasSheet) {
+                    TarasAssistantBottomSheet(
+                        onDismiss = { showTarasSheet = false }
+                    )
+                }      // ...
                     // Обёртка для отображения bottom sheet
                     if (showPaymentSheet.value) {
                         TariffPaymentBottomSheet(

@@ -184,7 +184,10 @@ fun TarasAssistantBottomSheet(
                 }
             },
             dontShowAgain = dontShowAgain,
-            onDontShowAgainChange = { dontShowAgain = it }
+            onDontShowAgainChange = { isChecked ->
+                dontShowAgain = isChecked
+                tarasPrefs.dontShowAgain = isChecked // 👈 СОХРАНЯЕМ В ПАМЯТЬ СРАЗУ ПРИ КЛИКЕ
+            }
         )
     }
 }
