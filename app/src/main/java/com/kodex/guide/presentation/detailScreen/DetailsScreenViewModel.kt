@@ -6,9 +6,10 @@ import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.kodex.guide.data.repository.BooksRepo_Impl
 import com.kodex.guide.domain.model.Book
-import com.kodex.guide.domain.model.BookCategories
 import com.kodex.guide.domain.model.RatingData
 import com.kodex.guide.domain.usecase.GetRelatedBooksUseCase
 import com.kodex.guide.presentation.detailScreen.states.DetailsUiState
@@ -32,6 +33,7 @@ class DetailsScreenViewModel @Inject constructor(
 
     // ✅ Достаем "bookId", так как в NavRoutes он называется bookId
     private val bookId: String = savedStateHandle["bookId"] ?: ""
+    private val auth = Firebase.auth
 
     // Состояние для похожих постов
     private val _relatedBooks = MutableStateFlow<List<Book>>(emptyList())
@@ -48,7 +50,7 @@ class DetailsScreenViewModel @Inject constructor(
         }else {
             Log.e("MyLog", "3. ОШИБКА: bookId пустой! ViewModel не знает, что искать.")
         }
-        }
+    }
 
     private fun loadBookDetails() {
         viewModelScope.launch {
@@ -121,11 +123,16 @@ class DetailsScreenViewModel @Inject constructor(
     }
 
     private fun getUserRating(bookId: String) = viewModelScope.launch(Dispatchers.IO) {
+        // 1. Показываем диалог немедленно
+        _uiState.value = _uiState.value.copy(
+            showRateDialog = true,
+            ratingData = RatingData()
+        )
         val result = booksRepo.getUserRating(bookId)
         result.fold(
             onSuccess = { rData ->
                 _uiState.value = uiState.value.copy(
-                    showRateDialog = true,
+                   // showRateDialog = true,
                     ratingData = rData ?: RatingData()
                 )
             },
@@ -137,15 +144,35 @@ class DetailsScreenViewModel @Inject constructor(
 
     fun onEvent(event: DetailUiEvents.DetailUiEvent) {
         when (event) {
+            is DetailUiEvents.DetailUiEvent.ShowUserRatingDialogEvent -> {
+                val user = auth.currentUser
+                if (user == null) {
+                    // Не авторизован -> на экран регистрации
+                    _uiState.value = _uiState.value.copy(navigationEvent = DetailUiEvents.DetailUiEvent.DetailsNavigationEvent.ToRegister)
+                } else if (user.isAnonymous) {
+                    // Аноним (гость) -> на экран регистрации
+                    _uiState.value = _uiState.value.copy(navigationEvent = DetailUiEvents.DetailUiEvent.DetailsNavigationEvent.ToRegister)
+                } else {
+                    // Обычный пользователь -> открываем диалог оценки
+                    getUserRating(event.bookId)
+                }
+            }
             is DetailUiEvents.DetailUiEvent.CommentDialogEvent -> {
                 _uiState.value = uiState.value.copy(
                     showCommentDialog = event.show,
                     ratingDataToShow = event.ratingData ?: RatingData()
                 )
             }
-            is DetailUiEvents.DetailUiEvent.ShowUserRatingDialogEvent -> {
+         /*   is DetailUiEvents.DetailUiEvent.ShowUserRatingDialogEvent -> {
+                if (auth.currentUser == null) {
+                    _uiState.value = _uiState.value.copy(showLoginDialog = true)
+                } else {
+                    getUserRating(event.bookId)
+                }
+            }*/
+          /*  is DetailUiEvents.DetailUiEvent.ShowUserRatingDialogEvent -> {
                 getUserRating(event.bookId)
-            }
+            }*/
             is DetailUiEvents.DetailUiEvent.HideUserRatingDialog -> {
                 _uiState.value = uiState.value.copy(
                     showRateDialog = false
@@ -156,6 +183,12 @@ class DetailsScreenViewModel @Inject constructor(
             }
             is DetailUiEvents.DetailUiEvent.GetCommentsEvent -> {
                 getBookComments(event.bookId)
+            }
+           is DetailUiEvents.DetailUiEvent.HideTariffDialog ->
+                _uiState.value = _uiState.value.copy(showLoginDialog = false)
+
+            DetailUiEvents.DetailUiEvent.ConsumeNavigationEvent -> {
+                _uiState.value = _uiState.value.copy(navigationEvent = null)
             }
         }
     }

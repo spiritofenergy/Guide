@@ -44,7 +44,11 @@ fun DialogRating(
     ratingData: RatingData = RatingData(),
     onDismiss: () -> Unit = {},
     onSubmit: (RatingData) -> Unit = { _ -> },
-    show: Boolean = false
+    show: Boolean = false,
+    // === ДОБАВИТЬ ВОТ ЭТИ ТРИ ПАРАМЕТРА ===
+    isSubmitting: Boolean = false,
+    errorMessage: String? = null,
+    maxChars: Int? = 200
 ) {
     val context = LocalContext.current
     var selectedRate by remember { mutableIntStateOf(0) }

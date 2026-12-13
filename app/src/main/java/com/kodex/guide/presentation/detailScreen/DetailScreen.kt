@@ -42,6 +42,8 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import com.kodex.guide.R
 import com.kodex.guide.domain.model.Book
@@ -67,8 +69,12 @@ fun DetailScreen(
     onBackPressed: () -> Unit,
     onNavigateToReviews: () -> Unit,
     onCommentClick: () -> Unit,
-   // bookCategory: BookCategories = BookCategories.OTHER,
-    onRelatedBookClick: (Book) -> Unit = {},
+    onNavigateToRegister: () -> Unit,
+    onNavigateToLogin: () -> Unit, // <--- ДОБАВИТЬ
+
+    // bookCategory: BookCategories = BookCategories.OTHER,
+   // onRelatedBookClick: (Book) -> Unit = {},
+   // navController: NavHostController,
     timeService: WorkingHoursService = WorkingHoursServiceImpl(),
 ) {
     val configuration = LocalConfiguration.current
@@ -92,6 +98,7 @@ fun DetailScreen(
     val savedKeys by savedViewModel.savedKeys.collectAsStateWithLifecycle()
     val relatedBooks by viewModel.relatedBooks.collectAsStateWithLifecycle()
     val ratingsList = uiState.comments.mapNotNull { it.rating }
+    //val navController = rememberNavController() // или он передается сверху
 
     // 2. СНАЧАЛА ПРОВЕРКА: Если книга еще грузится, показываем лоадер и ВЫХОДИМ из функции
     if (book == null) {
@@ -187,7 +194,11 @@ fun DetailScreen(
                         onShowMapClick = { showMap = true },
                         onShowImageClick = { showFullScreenImage = true },
                         onBackPressed = { onBackPressed() },
-                        viewModel = viewModel
+                        viewModel = viewModel,
+                        // ПЕРЕДАЕМ ФУНКЦИЮ СЮДА:
+                        onNavigateToRegister = onNavigateToRegister,
+                        onNavigateToLogin = onNavigateToLogin
+
                     )
                 }
                 // ПОХОЖИЕ ПОСТЫ
@@ -198,7 +209,7 @@ fun DetailScreen(
                         showEditButton = false,
                         book = relatedBook,
                         isSaved = savedKeys.contains(relatedBook.key),
-                        onBookClick = { onRelatedBookClick(it) },
+                       // onBookClick = { onRelatedBookClick(it) },
                         onSavedRoomClick = { savedViewModel.toggle(relatedBook) }
                     )
                 }

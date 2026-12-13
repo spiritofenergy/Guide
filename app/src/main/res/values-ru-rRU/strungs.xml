@@ -101,4 +101,10 @@
     <string name="settings_my_posts">Мои объявления</string>
     <string name="settings_delete_account">Удалить аккаунт</string>
     <string name="settings_logout">Выход</string>
+    <string name="name">name</string>
+    <string name="email">Email</string>
+
+    <!-- Firebase AI API Key -->
+    <string name="firebase_ai_api_key">YOUR_API_KEY_HERE</string>
+
 </resources>

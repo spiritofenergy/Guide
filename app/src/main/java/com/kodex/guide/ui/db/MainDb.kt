@@ -28,6 +28,13 @@ abstract class MainDb: RoomDatabase() {
                 )
             }
         }
+
+        val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("ALTER TABLE books ADD COLUMN email TEXT NOT NULL DEFAULT ''")
+                database.execSQL("ALTER TABLE books ADD COLUMN gallery TEXT NOT NULL DEFAULT ''")
+            }
+        }
     }
 
     abstract fun savedDao(): SavedDao // Пока свободно

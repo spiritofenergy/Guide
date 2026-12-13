@@ -101,7 +101,7 @@
     <string name="settings_delete_account">Delete account</string>
     <string name="settings_logout">Log out</string>
     <string name="name">name</string>
-    <string name="email">email\n</string>
+    <string name="email">Email</string>
 
     <!-- Firebase AI API Key -->
     <string name="firebase_ai_api_key">YOUR_API_KEY_HERE</string>

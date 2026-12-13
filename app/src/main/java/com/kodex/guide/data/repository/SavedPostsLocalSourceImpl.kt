@@ -4,7 +4,6 @@ import com.kodex.guide.data.source.local.SavedPostsLocalSource
 import com.kodex.guide.data.source.local.toDomain
 import com.kodex.guide.data.source.local.toSavedEntity
 import com.kodex.guide.domain.model.Book
-import com.kodex.guide.ui.db.RoomDao
 import com.kodex.guide.ui.db.SavedDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -19,7 +18,6 @@ class SavedPostsLocalSourceImpl @Inject constructor(
 ) : SavedPostsLocalSource {
 
     override fun observePosts(): Flow<List<Book>> {
-        // Берем данные из таблицы saved_posts и превращаем Entity в Book
         return dao.getSavedPosts()
             .map { entities -> entities.map { it.toDomain() } }
             .flowOn(Dispatchers.IO)
