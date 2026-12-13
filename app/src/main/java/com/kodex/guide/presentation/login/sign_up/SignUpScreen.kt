@@ -101,6 +101,7 @@ fun SignUpScreen(
             ) {
                 viewModel.emailState.value = it
             }
+
             Spacer(modifier = Modifier.height(5.dp))
             //Password
                 RoundedCornerTextField(

@@ -195,12 +195,15 @@ fun NavigationNavGraph(
                 onCommentClick = {
                     navController.navigate(NavRoutes.CommentsNavData(bookId = navData.bookId))
                 },
+                // === ДОБАВИТЬ ВОТ ЭТОТ БЛОК ===
+                onNavigateToRegister = {
+                    // Переходим на экран регистрации (Type-Safe маршрут)
+                    navController.navigate(NavRoutes.SingUpNavObject)
+                },
+                onNavigateToLogin = { // <--- ДОБАВИТЬ
+                    navController.navigate(NavRoutes.LoginNavObject)
+                },
                 viewModel = hiltViewModel(),
-                onRelatedBookClick = { relatedBook ->
-                    // Здесь либо тоже передавайте relatedBook.key,
-                    // либо оставьте toParallaxNavObject(), если он передает ключ
-                    navController.navigate(relatedBook.toParallaxNavObject())
-                }
             )
         }
 

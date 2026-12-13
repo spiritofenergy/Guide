@@ -40,11 +40,15 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Streetview
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,11 +67,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.kodex.guide.R
 import com.kodex.guide.domain.model.Book
-import com.kodex.guide.domain.model.BookCategories
 import com.kodex.guide.domain.model.RatingData
 import com.kodex.guide.presentation.components.ActionButton
 import com.kodex.guide.presentation.components.ArrowCircleButton
@@ -78,6 +80,7 @@ import com.kodex.guide.presentation.components.ServiceInfoRow
 import com.kodex.guide.presentation.components.StatusChip
 import com.kodex.guide.presentation.events.DetailUiEvents
 import com.kodex.guide.presentation.navigation.NavRoutes
+import com.kodex.guide.presentation.payment.TariffDialog
 import com.kodex.guide.ui.dialods.DialogComments
 import com.kodex.guide.ui.dialods.DialogRating
 import com.kodex.guide.ui.theme.BackgroundWhite
@@ -105,6 +108,9 @@ fun MainContent(
     onShowImageClick: () -> Unit,
     viewModel: DetailsScreenViewModel,
     onBackPressed: () -> Unit,
+
+    onNavigateToRegister: () -> Unit,
+    onNavigateToLogin: () -> Unit, // <--- ДОБАВИТЬ
     /* onCommentClick: (NavRoutes.CommentsNavData) -> Unit = {},
      navObject: NavRoutes.ParallaxNavObject,
      onNavigateToReviews: () -> Unit,
@@ -114,9 +120,25 @@ fun MainContent(
      onBackPressed: () -> Unit,
      isOpenNow: Boolean,*/
 ) {
-    var showRateDialog by remember { mutableStateOf(false) }
     var showCommentDialog by remember { mutableStateOf(false) }
     val uiState = viewModel.uiState.collectAsState()
+    // 👇 ДОБАВИТЬ ВОТ СЮДА:
+    LaunchedEffect(uiState.value.navigationEvent) {
+        when (uiState.value.navigationEvent) {
+            is DetailUiEvents.DetailUiEvent.DetailsNavigationEvent.ToLogin -> {
+                // Сбрасываем событие, чтобы не сработало повторно
+                viewModel.onEvent(DetailUiEvents.DetailUiEvent.ConsumeNavigationEvent)
+                onNavigateToLogin() // Вызываем навигацию на Вход
+            }
+            is DetailUiEvents.DetailUiEvent.DetailsNavigationEvent.ToRegister -> {
+                viewModel.onEvent(DetailUiEvents.DetailUiEvent.ConsumeNavigationEvent)
+                onNavigateToRegister() // Вызываем навигацию на Регистрацию
+            }
+            null -> {
+                // Ничего не делаем, событий нет
+            }
+        }
+    }
     val context = LocalContext.current
     val telephone = book.telephone
     val scope = rememberCoroutineScope()
@@ -127,6 +149,8 @@ fun MainContent(
             BitmapFactory.decodeByteArray(base64Image, 0, base64Image.size)
         }.getOrNull())
     }
+
+
     DialogRating(
         ratingData = uiState.value.ratingData,
         onDismiss = { viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideUserRatingDialog) },
@@ -294,8 +318,51 @@ fun MainContent(
                             viewModel.onEvent(
                                 DetailUiEvents.DetailUiEvent.ShowUserRatingDialogEvent(book.key)
                             )
-                            showRateDialog = true
                         }
+                    )
+
+                    if (uiState.value.showLoginDialog) {
+                        AlertDialog(
+                            onDismissRequest = {
+                                viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideTariffDialog)
+                            },
+                            title = { Text("Нужен аккаунт") },
+                            text = { Text("Чтобы оставить оценку, пожалуйста, войдите или зарегистрируйтесь.") },
+                            confirmButton = {
+                                Button(
+                                    onClick = {
+                                        viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideTariffDialog)
+                                        onNavigateToRegister()
+                                    }
+                                ) {
+                                    Text("Зарегистрироваться")
+                                }
+                            },
+                            dismissButton = {
+                                TextButton(
+                                    onClick = {
+                                        viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideTariffDialog)
+                                    }
+                                ) {
+                                    Text("Отмена")
+                                }
+                            }
+                        )
+                    }
+
+                   DialogRating(
+                        ratingData = uiState.value.ratingData,
+                        onDismiss = { viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideUserRatingDialog) },
+                        onSubmit = { viewModel.onEvent(
+                            DetailUiEvents.DetailUiEvent.InsertRatingDialogEvent(
+                                it,
+                                book.key
+                            )
+                        ) },
+                        show = uiState.value.showRateDialog,
+                        isSubmitting = uiState.value.isSubmittingRating,
+                        errorMessage = uiState.value.ratingError,
+                        maxChars = null
                     )
                 }
             }

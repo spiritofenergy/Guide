@@ -473,7 +473,7 @@ fun HomeScreen(
                                         titleIndex = book.categoryIndex,
                                         showEditButton = isAdmin, // ✅ Используем готовую переменную
                                         book = book,
-                                        // ratings = ratingsByBook[book.key] ?: book.ratingsList,
+                                        ratings = ratingsByBook[book.key] ?: book.ratingsList,
                                         isSaved = true,
                                         onBookClick = { bk -> onBookClick(bk) },
                                         onEditClick = { onBookEditClick(it) },

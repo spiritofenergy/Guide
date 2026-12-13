@@ -8,7 +8,15 @@ sealed class DetailUiEvents {
             val show: Boolean,
             val ratingData: RatingData?,
         ): DetailUiEvent()
+        
+        data object HideTariffDialog : DetailUiEvent()
+        data object ConsumeNavigationEvent : DetailUiEvent()
 
+        // 👇 ДОБАВИТЬ ВОТ ЭТОТ БЛОК КОДА:
+        sealed interface DetailsNavigationEvent {
+            data object ToLogin : DetailsNavigationEvent
+            data object ToRegister : DetailsNavigationEvent
+        }
         data class ShowUserRatingDialogEvent(
             val bookId: String,
         ): DetailUiEvent()
