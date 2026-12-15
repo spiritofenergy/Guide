@@ -83,7 +83,7 @@ fun BookListItemUi(
     titleIndex: Int,
     showEditButton: Boolean = true,
     book: Book,
-    ratings: List<Int> = book.ratingsList,
+   // ratings: List<Int> = book.ratingsList,
     isSaved: Boolean = false,
     onEditClick: (Book) -> Unit = {},
     onDeleteClick: (Book) -> Unit = {},
@@ -297,7 +297,42 @@ fun BookListItemUi(
                 }
 
                 // 4. Рейтинг
+                // 4. Рейтинг
                 Row(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(14.dp)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(Color.Gray.copy(alpha = 0.5f))
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = String.format(
+                            java.util.Locale.getDefault(),
+                            "%.1f",
+                            book.averageRating
+                        ),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Icon(
+                        modifier = Modifier.size(18.dp),
+                        imageVector = Icons.Default.Star,
+                        contentDescription = "Star",
+                        tint = Orange
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "(${book.ratingCount})",
+                        color = Color.White,
+                        fontSize = 13.sp
+                    )
+                }
+            }
+             /*   Row(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(14.dp)
@@ -335,7 +370,7 @@ fun BookListItemUi(
                         fontSize = 13.sp
                     )
                 }
-            }
+            }*/
 
             // ===== НИЖНЯЯ ЧАСТЬ КАРТОЧКИ =====
             Spacer(modifier = Modifier.height(10.dp))

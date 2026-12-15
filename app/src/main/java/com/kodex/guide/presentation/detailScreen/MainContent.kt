@@ -151,7 +151,7 @@ fun MainContent(
     }
 
 
-    DialogRating(
+   /* DialogRating(
         ratingData = uiState.value.ratingData,
         onDismiss = { viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideUserRatingDialog) },
         onSubmit = { ratingData ->
@@ -160,7 +160,7 @@ fun MainContent(
             )
         },
         show = uiState.value.showRateDialog,
-    )
+    )*/
 
     DialogComments(
         showDialog = uiState.value.showCommentDialog,
@@ -396,9 +396,21 @@ fun MainContent(
                             tint = Orange
                         )
                         Spacer(modifier = Modifier.width(4.dp))
-                        val averageRating = if (book.ratingsList.isNotEmpty()) {
+                        // Верхняя панель с рейтингом
+                        Text(
+                            text = String.format(Locale.getDefault(),"%.1f", book.averageRating),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                        Text(
+                            text = " (${book.ratingCount})",
+                            fontSize = 14.sp,
+                            color = TextGray
+                        )
+                       /* val averageRating = if (book.ratingsList.isNotEmpty()) {
                             book.ratingsList.average()
                         } else 0.0
+
                         Text(
                             text = String.format("%.1f", averageRating),
                             fontWeight = FontWeight.Bold,
@@ -410,7 +422,7 @@ fun MainContent(
                             fontWeight = FontWeight.Light,
                             fontSize = 14.sp,
                             color = TextGray
-                        )
+                        )*/
                     }
                 }
 
@@ -750,8 +762,27 @@ fun MainContent(
 */
             // ===== Секция: Отзывы =====
             SectionHeader(title = "Отзывы")
+            val textReviews = uiState.value.comments.filter { it.message.isNotBlank() }
 
-            if (uiState.value.comments.isNotEmpty()) {
+            // Меняем проверку с comments на textReviews
+            if (textReviews.isNotEmpty()) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth().height(110.dp)
+                ) {
+                    // И здесь тоже передаем отфильтрованный список
+                    items(textReviews) { ratingData ->
+                        CommentListItem(
+                            onClick = { rData ->
+                                viewModel.onEvent(
+                                    DetailUiEvents.DetailUiEvent.CommentDialogEvent(true, rData)
+                                )
+                            },
+                            ratingData = ratingData
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                }
+         /*   if (uiState.value.comments.isNotEmpty()) {
                 LazyRow(
                     modifier = Modifier.fillMaxWidth().height(110.dp)
 
@@ -767,7 +798,7 @@ fun MainContent(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                     }
-                }
+                }*/
             } else {
                 Box(
                     modifier = Modifier

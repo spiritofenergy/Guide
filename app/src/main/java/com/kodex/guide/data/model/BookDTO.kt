@@ -19,7 +19,7 @@ data class BookDTO(
     val email: String = "",
     val isFavorite: Boolean = false,
     val isAuthor: Boolean = false,
-    val authorRole: Int = 0,  // ✅ Роль автора (UserRole.level)
+    val authorRole: Int = 0,
     val publishPeriod: Int = 1,
     val timeStamp: Long = System.currentTimeMillis(),
     val deleteDate: Long = 0L,
@@ -31,13 +31,15 @@ data class BookDTO(
     val delivery: Boolean = false,
     val payment: Boolean = false,
     val ratingsList: List<Int> = emptyList(),
+    val averageRating: Double = 0.0,
+    val ratingCount: Int = 0,
+    val ratingSum: Double = 0.0,
+    val reportCount: Int = 0,
     val latitude: Any? = null,
     val longitude: Any? = null,
-    val authorUid: String = "",        // ✅ владелец (uid из Firebase Auth)
-    val isUploaded: Boolean = false,   // ✅ опубликован ли в Firebase
-    val categoryName: String? = null,  // ✅ для обратной совместимости с Firebase
-    
-    // ✅ Поля для баннера (если isBanner = true)
+    val authorUid: String = "",
+    val isUploaded: Boolean = false,
+    val categoryName: String? = null,
     val isBanner: Boolean = false,
     val frame: Boolean = false,
     val bannerTextTopLeft: String = "",
@@ -52,7 +54,7 @@ data class BookDTO(
 fun BookDTO.toBannerEntity(): BannerEntity {
     return BannerEntity(
         key = this.key,
-        postKey = this.key, // Связываем баннер с ключом поста
+        postKey = this.key,
         imageUrl = this.imageUrl,
         authorRole = this.authorRole,
         publishPeriod = this.publishPeriod,

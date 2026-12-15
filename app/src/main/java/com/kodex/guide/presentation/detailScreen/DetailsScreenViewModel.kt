@@ -93,6 +93,87 @@ class DetailsScreenViewModel @Inject constructor(
     }
 
     private fun insertRating(ratingData: RatingData, bookId: String) {
+        val currentUser = auth.currentUser ?: return
+
+        // Подставляем uid пользователя
+        val validData = ratingData.copy(
+            uid = currentUser.uid,
+            name = currentUser.email ?: "Гость",
+            bookId = bookId
+        )
+
+        viewModelScope.launch {
+            // Отправляем в репозиторий
+            val result = withContext(Dispatchers.IO) {
+                booksRepo.submitUserRating(validData, bookId)
+            }
+
+            result.fold(
+                onSuccess = {
+                    // Закрываем диалог
+                    _uiState.value = _uiState.value.copy(showRateDialog = false)
+                    // Просто перезапрашиваем книгу и отзывы, чтобы UI обновился актуальными данными из Firebase
+                    loadBookDetails()
+                    getBookComments(bookId)
+                },
+                onFailure = { error ->
+                    Log.e("MyLog", "Ошибка: ${error.message}")
+                    _uiState.value = _uiState.value.copy(showRateDialog = false)
+                }
+            )
+        }
+    }
+
+ /*   private fun insertRating(ratingData: RatingData, bookId: String) {
+        viewModelScope.launch { // 👈 Убрал Dispatchers.IO здесь, чтобы обновлять UI на Main потоке
+
+            // Саму сетевую операцию (поход в Firebase) делаем в фоне
+            val result = withContext(Dispatchers.IO) {
+                booksRepo.submitUserRating(ratingData, bookId)
+            }
+
+            result.fold(
+                onSuccess = {
+                    // ✅ ВСТАВЛЯЕМ ТВОЙ КОД ЗДЕСЬ
+                    val currentBook = _uiState.value.book
+
+                    if (currentBook != null) {
+                        // Безопасно получаем оценку (вдруг она null)
+                        val newRating = ratingData.rating ?: 0
+
+                        // Берем старые значения
+                        val oldSum = currentBook.ratingSum
+                        val oldCount = currentBook.ratingCount
+
+                        // Считаем новые
+                        val newSum = oldSum + newRating
+                        val newCount = oldCount + 1
+
+                        // Считаем среднее (защита от деления на ноль)
+                        val newAvg = if (newCount > 0) newSum / newCount else 0.0
+
+                        // Обновляем состояние экрана
+                        _uiState.value = _uiState.value.copy(
+                            book = currentBook.copy(
+                                ratingSum = newSum,
+                                ratingCount = newCount,
+                                averageRating = newAvg
+                            ),
+                            showRateDialog = false // Закрываем диалог
+                        )
+                    } else {
+                        // Если книги нет (мало ли), просто закрываем диалог
+                        _uiState.value = _uiState.value.copy(showRateDialog = false)
+                    }
+                },
+                onFailure = { error ->
+                    Log.e("MyLog", "Ошибка при отправке рейтинга: ${error.message}")
+                    // Можно добавить показ ошибки пользователю (Toast)
+                }
+            )
+        }
+    }*/
+    /*private fun insertRating(ratingData: RatingData, bookId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             val result = booksRepo.submitUserRating(ratingData, bookId)
             result.fold(
@@ -106,7 +187,7 @@ class DetailsScreenViewModel @Inject constructor(
                 }
             )
         }
-    }
+    }*/
 
     private fun getBookComments(bookId: String) = viewModelScope.launch(Dispatchers.IO) {
         val result = booksRepo.getBookComments(bookId)

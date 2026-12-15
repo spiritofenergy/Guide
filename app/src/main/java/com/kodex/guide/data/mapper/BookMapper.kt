@@ -14,7 +14,6 @@ fun BookDTO.toBook(): Book {
     Log.d("BookMapper", "title=${title}, categoryIndex=$categoryIndex (${categoryIndex::class.java.simpleName}) → categoryId=$categoryId → ${BookCategories.fromId(categoryId).name}")
 
     return Book(
-       // id = id,
         key = key,
         title = title,
         searchTitle = title.lowercase(),
@@ -39,12 +38,13 @@ fun BookDTO.toBook(): Book {
         delivery = delivery,
         payment = payment,
         ratingsList = ratingsList,
-        latitude = latitude?.toString(),
+        averageRating = averageRating,
+        ratingCount= ratingCount,
+        ratingSum = ratingSum,
+        reportCount = reportCount ,
         longitude = longitude?.toString(),
         authorUid = authorUid,
         isUploaded = isUploaded,
-        
-        // ✅ Баннер-поля
         isBanner = isBanner,
         frame = frame,
         bannerTextTopLeft = bannerTextTopLeft,
@@ -57,7 +57,6 @@ fun BookDTO.toBook(): Book {
 
 fun Book.toBookDTO(): BookDTO {
     return BookDTO(
-       // id = id,
         key = key,
         title = title,
         searchTitle = title.lowercase(),
@@ -82,12 +81,14 @@ fun Book.toBookDTO(): BookDTO {
         delivery = delivery,
         payment = payment,
         ratingsList = ratingsList,
+        averageRating = averageRating,
+        ratingCount = ratingCount,
+        ratingSum = ratingSum,
+        reportCount = reportCount,
         latitude = latitude,
         longitude = longitude,
         authorUid = authorUid,
         isUploaded = isUploaded,
-        
-        // ✅ Баннер-поля
         isBanner = isBanner,
         frame = frame,
         bannerTextTopLeft = bannerTextTopLeft,
@@ -100,7 +101,7 @@ fun Book.toBookDTO(): BookDTO {
 fun Book.toBannerEntity(): BannerEntity {
     return BannerEntity(
         key = this.key,
-        postKey = this.key, // Жесткая связь с постом
+        postKey = this.key,
         imageUrl = this.imageUrl,
         authorRole = this.authorRole,
         publishPeriod = this.publishPeriod,
@@ -111,7 +112,6 @@ fun Book.toBannerEntity(): BannerEntity {
         bannerTextTopLeft = this.bannerTextTopLeft,
         bannerTextTopRight = this.bannerTextTopRight,
         bannerTextBottomLeft = this.bannerTextBottomLeft,
-      //  bannerTextBottomRight = this.bannerTextBottomRight,
         bannerPublishDate = System.currentTimeMillis(),
         bannerExpireDate = this.bannerExpireDate
     )
@@ -143,8 +143,10 @@ fun BookDTO.toDomain(): Book {
         timeStamp = this.timeStamp,
         publishPeriod = this.publishPeriod,
         deleteDate = this.deleteDate,
-        
-        // ✅ Баннер-поля
+        averageRating = this.averageRating,
+        ratingCount = this.ratingCount,
+        ratingSum = this.ratingSum,
+        reportCount = this.reportCount,
         isBanner = this.isBanner,
         frame = this.frame,
         bannerTextTopLeft = this.bannerTextTopLeft,

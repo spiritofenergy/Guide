@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -55,7 +56,11 @@ fun DialogRating(
     var messageState by remember { mutableStateOf("") }
     selectedRate = ratingData.rating ?: 1
     messageState = ratingData.message
-
+    // Если данные изменились снаружи (например, загрузились из Firebase), обновляем стейт
+    LaunchedEffect(ratingData) {
+        selectedRate = ratingData.rating ?: 0
+        messageState = ratingData.message
+    }
     if (show)
         AlertDialog(
             onDismissRequest = {
