@@ -10,10 +10,8 @@ data class RatingDataDTO (
     val name: String  = "",
     val uid: String  = "",
     val rating: Int? = null,
-
     val lastRating: Int = 0,
     val message: String = "",
     val timestamp: Long = System.currentTimeMillis(),
     val bookId: String = "",
-   // val likes: Int,
 )

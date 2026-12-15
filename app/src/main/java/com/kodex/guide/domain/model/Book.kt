@@ -6,9 +6,8 @@ import androidx.room.TypeConverters
 import com.kodex.guide.ui.db.BookConverter
 
 @Entity(tableName ="books")
-@TypeConverters(BookConverter::class) // Можно указать здесь, если не указали в Database
+@TypeConverters(BookConverter::class)
 data class Book(
-   // @PrimaryKey(autoGenerate = true)
     val id: Int = 0,
     @PrimaryKey
     val key: String ="",
@@ -35,19 +34,21 @@ data class Book(
     val delivery: Boolean = false,
     val payment: Boolean = false,
     val ratingsList: List<Int> = emptyList(),
+    val averageRating: Double = 0.0,
+    val ratingCount: Int = 0,
+    val ratingSum: Double = 0.0,
+    val reportCount: Int = 0,
     val latitude: String? = null,
     val longitude: String? = null,
     val searchTitle: String = title.lowercase(),
-    val authorUid: String = "",        // ✅ владелец (uid из Firebase Auth)
-    val isUploaded: Boolean = false,   // ✅ опубликован ли в Firebase
-
-    // ✅ Поля для баннера (если isBanner = true)
+    val authorUid: String = "",
+    val isUploaded: Boolean = false,
     val isBanner: Boolean = false,
     val frame: Boolean = false,
-    val bannerTextTopLeft: String = "", // 🆕 Текст слева сверху
-    val bannerTextTopRight: String = "", // 🆕 Текст справа сверху
-    val bannerTextBottomLeft: String = "", // 🆕 Текст слева снизу
-    val bannerPublishDate: Long = 0,    // 🆕 Дата публикации баннера
-    val bannerExpireDate: Long = 0,     // 🆕 Дата окончания показа баннера
+    val bannerTextTopLeft: String = "",
+    val bannerTextTopRight: String = "",
+    val bannerTextBottomLeft: String = "",
+    val bannerPublishDate: Long = 0,
+    val bannerExpireDate: Long = 0,
 
     )

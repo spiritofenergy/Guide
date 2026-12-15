@@ -112,7 +112,7 @@ fun HomeScreen(
     val savedViewModel: SavedPostsViewModel = hiltViewModel()
     val savedPosts by savedViewModel.savedPosts.collectAsStateWithLifecycle()
     //val savedKeys by savedViewModel.savedKeys.collectAsStateWithLifecycle()
-    val ratingsByBook by viewModel.ratingsByBook.collectAsStateWithLifecycle()
+   // val ratingsByBook by viewModel.ratingsByBook.collectAsStateWithLifecycle()
     val banners by viewModel.banners.collectAsStateWithLifecycle()
     var isUserRefreshing by remember { mutableStateOf(false) }
     var showTarasSheet by remember { mutableStateOf(false) }
@@ -153,12 +153,12 @@ fun HomeScreen(
             showTarasSheet = true
         }
     }
-    LaunchedEffect(books.itemSnapshotList, savedPosts, lastDisplayedBooks) {
+ /*   LaunchedEffect(books.itemSnapshotList, savedPosts, lastDisplayedBooks) {
         viewModel.loadRatingsForBooks(
             (books.itemSnapshotList.items + savedPosts + lastDisplayedBooks)
                 .distinctBy(Book::key)
         )
-    }
+    }*/
     LaunchedEffect(books.loadState.refresh) {
         // Если Paging закончил загрузку (успешно или с ошибкой) — выключаем индикатор свайпа
         if (books.loadState.refresh !is LoadState.Loading) {
@@ -473,7 +473,7 @@ fun HomeScreen(
                                         titleIndex = book.categoryIndex,
                                         showEditButton = isAdmin, // ✅ Используем готовую переменную
                                         book = book,
-                                        ratings = ratingsByBook[book.key] ?: book.ratingsList,
+                                       // ratings = ratingsByBook[book.key] ?: book.ratingsList,
                                         isSaved = true,
                                         onBookClick = { bk -> onBookClick(bk) },
                                         onEditClick = { onBookEditClick(it) },
@@ -544,7 +544,7 @@ fun HomeScreen(
                                             titleIndex = book.categoryIndex,
                                             showEditButton = isAdmin,
                                             book = book,
-                                            ratings = ratingsByBook[book.key] ?: book.ratingsList,
+                                            //ratings = ratingsByBook[book.key] ?: book.ratingsList,
                                             isSaved = true,
                                             onBookClick = { bk -> onBookClick(bk) },
                                             onEditClick = { onBookEditClick(it) },
@@ -569,7 +569,7 @@ fun HomeScreen(
                                             titleIndex = book.categoryIndex, // Получаем индекс категории из бд,
                                             showEditButton = isAdmin,
                                             book = book,
-                                            ratings = ratingsByBook[book.key] ?: book.ratingsList,
+                                            //ratings = ratingsByBook[book.key] ?: book.ratingsList,
                                             //isSaved = isSaved,
                                             onBookClick = { bk -> onBookClick(bk) },
                                             onEditClick = { onBookEditClick(it) },

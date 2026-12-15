@@ -2,9 +2,12 @@ package com.kodex.guide.data.source.remote
 
  import android.util.Log
  import androidx.annotation.OptIn
+ import com.google.firebase.Firebase
  import com.google.firebase.auth.FirebaseAuth
  import com.google.firebase.firestore.FirebaseFirestore
  import com.google.firebase.firestore.Query
+ import com.google.firebase.firestore.Transaction
+ import com.google.firebase.firestore.firestore
  import com.kodex.guide.data.mapper.toFirebaseFields
  import com.kodex.guide.data.model.BannerDTO
  import com.kodex.guide.data.model.BookDTO
@@ -29,7 +32,7 @@ class FirebaseBooksDataSource(
     private val auth: FirebaseAuth,
 
     ) {
-
+    val firestore = Firebase.firestore
     suspend fun getActiveBannersFromFirebase(): Result<List<BannerDTO>> {
         return try {
             val querySnapshot = fireStore.collection(BANNERS).get().await()
@@ -133,6 +136,57 @@ class FirebaseBooksDataSource(
         }
     }
     suspend fun submitUserRating(ratingData: RatingDataDTO, bookId: String): Result<Unit> {
+        return try {
+            val bookRef = fireStore.collection(POSTS).document(bookId)
+            val ratingRef = fireStore.collection(RATING)
+                .document(bookId)
+                .collection(RATING_DATA)
+                .document(ratingData.uid)
+
+            // Используем транзакцию, чтобы атомарно обновить и отзыв, и среднее
+            fireStore.runTransaction(Transaction.Function<Unit> { transaction ->
+                val bookSnapshot = transaction.get(bookRef)
+                val ratingSnapshot = transaction.get(ratingRef)
+
+                // Получаем текущие цифры книги
+                val oldAvg = bookSnapshot.getDouble("averageRating") ?: 0.0
+                val oldCount = bookSnapshot.getLong("ratingCount")?.toInt() ?: 0
+
+                // Узнаем, ставил ли этот юзер уже оценку
+                val isUpdating = ratingSnapshot.exists()
+                val oldUserRating = ratingSnapshot.getLong("rating")?.toDouble() ?: 0.0
+
+                var newCount = oldCount
+                var newSum = oldAvg * oldCount // Восстанавливаем сумму из среднего
+
+                if (isUpdating) {
+                    // Если меняет оценку: вычитаем старую, прибавляем новую. Кол-во не меняется.
+                    newSum = newSum - oldUserRating + (ratingData.rating ?: 0)
+                } else {
+                    // Если ставит впервые: прибавляем оценку, кол-во + 1.
+                    newCount += 1
+                    newSum += (ratingData.rating ?: 0)
+                }
+
+                val newAvg = if (newCount > 0) newSum / newCount else 0.0
+
+                // 1. Сохраняем сам отзыв
+                transaction.set(ratingRef, ratingData)
+
+                // 2. Обновляем цифры в книге
+                transaction.update(bookRef, mapOf(
+                    "averageRating" to newAvg,
+                    "ratingCount" to newCount
+                ))
+                Unit
+            }).await()
+
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+  /*  suspend fun submitUserRating(ratingData: RatingDataDTO, bookId: String): Result<Unit> {
         if (auth.uid == null) return Result.failure(Throwable("User not authenticated"))
       return  try {
             fireStore.collection(MODERATION)
@@ -146,7 +200,7 @@ class FirebaseBooksDataSource(
         }catch (e: Exception){
             Result.failure(e)
         }
-    }
+    }*/
     suspend fun deleteComment(uid: String): Result<Unit> {
        return try {
            fireStore.collection(MODERATION)
