@@ -46,26 +46,22 @@ fun DialogRating(
     onDismiss: () -> Unit = {},
     onSubmit: (RatingData) -> Unit = { _ -> },
     show: Boolean = false,
-    // === ДОБАВИТЬ ВОТ ЭТИ ТРИ ПАРАМЕТРА ===
     isSubmitting: Boolean = false,
     errorMessage: String? = null,
     maxChars: Int? = 200
 ) {
     val context = LocalContext.current
-    var selectedRate by remember { mutableIntStateOf(0) }
-    var messageState by remember { mutableStateOf("") }
-    selectedRate = ratingData.rating ?: 1
-    messageState = ratingData.message
-    // Если данные изменились снаружи (например, загрузились из Firebase), обновляем стейт
-    LaunchedEffect(ratingData) {
-        selectedRate = ratingData.rating ?: 0
-        messageState = ratingData.message
-    }
+
+    var selectedRate by remember(ratingData) { mutableIntStateOf(ratingData.rating ?: 1) }
+    var messageState by remember(ratingData) { mutableStateOf(ratingData.message) }
+
     if (show)
         AlertDialog(
             onDismissRequest = {
-                onDismiss()
-                Toast.makeText(context, "Спасибо за оценку", Toast.LENGTH_SHORT).show()
+              //  if (!isSubmitting) {
+                    onDismiss()
+                   // Toast.makeText(context, "Спасибо за оценку", Toast.LENGTH_SHORT).show()
+              //  }
             },
             title = {
                 Text(text = "Оценить")
@@ -82,7 +78,7 @@ fun DialogRating(
                             Box(
                                 modifier = Modifier
                                     .size(48.dp)
-                                    .clickable {
+                                    .clickable(enabled = !isSubmitting) {
                                         selectedRate = rating
                                     }
                             ) {
@@ -102,9 +98,12 @@ fun DialogRating(
                         value = messageState,
                         onValueChange = { newValue ->
                             if (newValue.length <= 200) {
-                                messageState = newValue
+                                messageState = newValue.replaceFirstChar { char ->
+                                    if (char.isLowerCase()) char.titlecase() else char.toString()
+                                }
                             }
                         },
+                        enabled = !isSubmitting,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(90.dp),
@@ -113,14 +112,25 @@ fun DialogRating(
                         },
                         maxLines = 5
                     )
+                    if (!errorMessage.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = errorMessage,
+                            color = Color.Red
+                        )
+                    }
                 }
             },
             confirmButton = {
                 Button(
                     modifier = Modifier,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = ColorBlue
+                        containerColor = Orange,
+                        disabledContainerColor = Orange.copy(alpha = 0.5f),
+                        contentColor = Color.White,
+                        disabledContentColor = Color.White.copy(alpha = 0.7f)
                     ),
+                  //  enabled = !isSubmitting,
                     onClick = {
                         onDismiss()
                     }) {
@@ -131,8 +141,12 @@ fun DialogRating(
                 Button(
                     modifier = Modifier,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = ColorBlue
+                        containerColor = ColorBlue,
+                        disabledContainerColor = ColorBlue.copy(alpha = 0.5f),
+                        contentColor = Color.White,
+                        disabledContentColor = Color.White
                     ),
+                    enabled = !isSubmitting,
                     onClick = {
                         onSubmit(
                             ratingData.copy(
@@ -144,7 +158,7 @@ fun DialogRating(
 
                     }
                 ) {
-                    Text(text = "Оценить")
+                    Text(text = if (isSubmitting) "Отправка…" else " Оценить    ")
                 }
             }
         )

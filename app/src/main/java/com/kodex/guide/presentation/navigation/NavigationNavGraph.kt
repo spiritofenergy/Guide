@@ -200,6 +200,9 @@ fun NavigationNavGraph(
                     // Переходим на экран регистрации (Type-Safe маршрут)
                     navController.navigate(NavRoutes.SingUpNavObject)
                 },
+                onRelatedBookClick = { relatedBook ->
+                    navController.navigate(relatedBook.toParallaxNavObject())
+                },
                 onNavigateToLogin = { // <--- ДОБАВИТЬ
                     navController.navigate(NavRoutes.LoginNavObject)
                 },

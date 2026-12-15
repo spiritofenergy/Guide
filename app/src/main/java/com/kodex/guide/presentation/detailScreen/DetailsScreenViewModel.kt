@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 @HiltViewModel
@@ -93,36 +94,123 @@ class DetailsScreenViewModel @Inject constructor(
     }
 
     private fun insertRating(ratingData: RatingData, bookId: String) {
-        val currentUser = auth.currentUser ?: return
+        val currentUser = auth.currentUser
+        if (currentUser == null || currentUser.isAnonymous) {
+            _uiState.value = _uiState.value.copy(
+                showRateDialog = false,
+                isSubmittingRating = false
+            )
+            return
+        }
+
+        val validData = ratingData.copy(
+            uid = currentUser.uid,
+            name = currentUser.email ?: "Гость",
+            bookId = bookId,
+            message = ratingData.message.trim().replaceFirstChar {
+                if (it.isLowerCase()) it.titlecase() else it.toString()
+            }
+        )
+
+        _uiState.value = _uiState.value.copy(
+            isSubmittingRating = true,
+            ratingError = null
+        )
+
+        viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    withTimeoutOrNull(10_000L) {
+                        booksRepo.submitUserRating(validData, bookId)
+                    }
+                }
+
+                _uiState.value = _uiState.value.copy(
+                    isSubmittingRating = false,
+                    showRateDialog = false,
+                    ratingError = result?.exceptionOrNull()?.message
+                )
+
+                if (result?.isSuccess == true) {
+                    loadBookDetails()
+                    getBookComments(bookId)
+                }
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isSubmittingRating = false,
+                    showRateDialog = false,
+                    ratingError = e.message ?: "Ошибка отправки"
+                )
+            }
+        }
+    }
+
+/*
+
+    private fun insertRating(ratingData: RatingData, bookId: String) {
+        val currentUser = auth.currentUser
+        if (currentUser == null || currentUser.isAnonymous) {
+            _uiState.value = _uiState.value.copy(
+                showRateDialog = false,
+                isSubmittingRating = false
+            )
+            return
+        }
+        val formattedMessage = ratingData.message
+            .trim()
+            .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
 
         // Подставляем uid пользователя
         val validData = ratingData.copy(
             uid = currentUser.uid,
             name = currentUser.email ?: "Гость",
-            bookId = bookId
+            bookId = bookId,
+            message = formattedMessage
         )
-
+        _uiState.value = _uiState.value.copy(
+            isSubmittingRating = true,
+            ratingError = null
+        )
         viewModelScope.launch {
             // Отправляем в репозиторий
             val result = withContext(Dispatchers.IO) {
-                booksRepo.submitUserRating(validData, bookId)
+                withTimeoutOrNull(10_000L) {
+                    booksRepo.submitUserRating(validData, bookId)
+                }
             }
-
+            if (result == null) {
+                // Таймаут
+                _uiState.value = _uiState.value.copy(
+                    isSubmittingRating = false,
+                    showRateDialog = false,
+                    ratingError = "Превышено время ожидания"
+                )
+                return@launch
+            }
             result.fold(
                 onSuccess = {
                     // Закрываем диалог
-                    _uiState.value = _uiState.value.copy(showRateDialog = false)
+                    _uiState.value = _uiState.value.copy(
+                        isSubmittingRating  = false,
+                        ratingError = null,
+                        showRateDialog = false
+                    )
                     // Просто перезапрашиваем книгу и отзывы, чтобы UI обновился актуальными данными из Firebase
                     loadBookDetails()
                     getBookComments(bookId)
                 },
                 onFailure = { error ->
                     Log.e("MyLog", "Ошибка: ${error.message}")
-                    _uiState.value = _uiState.value.copy(showRateDialog = false)
+                    _uiState.value = _uiState.value.copy(
+                        isSubmittingRating = false,
+                        showRateDialog = false, // закрываем диалог после отправки даже при ошибке
+                        ratingError = error.message ?: "Не удалось отправить оценку"
+                    )
                 }
             )
         }
     }
+*/
 
  /*   private fun insertRating(ratingData: RatingData, bookId: String) {
         viewModelScope.launch { // 👈 Убрал Dispatchers.IO здесь, чтобы обновлять UI на Main потоке
@@ -193,7 +281,7 @@ class DetailsScreenViewModel @Inject constructor(
         val result = booksRepo.getBookComments(bookId)
         result.fold(
             onSuccess = { commentsList ->
-                _uiState.value = uiState.value.copy(
+                _uiState.value = _uiState.value.copy(
                     comments = commentsList
                 )
             },
@@ -207,6 +295,8 @@ class DetailsScreenViewModel @Inject constructor(
         // 1. Показываем диалог немедленно
         _uiState.value = _uiState.value.copy(
             showRateDialog = true,
+            isSubmittingRating = false,
+            ratingError = null,
             ratingData = RatingData()
         )
         val result = booksRepo.getUserRating(bookId)
@@ -227,12 +317,10 @@ class DetailsScreenViewModel @Inject constructor(
         when (event) {
             is DetailUiEvents.DetailUiEvent.ShowUserRatingDialogEvent -> {
                 val user = auth.currentUser
-                if (user == null) {
+                if (user == null || user.isAnonymous) {
                     // Не авторизован -> на экран регистрации
-                    _uiState.value = _uiState.value.copy(navigationEvent = DetailUiEvents.DetailUiEvent.DetailsNavigationEvent.ToRegister)
-                } else if (user.isAnonymous) {
-                    // Аноним (гость) -> на экран регистрации
-                    _uiState.value = _uiState.value.copy(navigationEvent = DetailUiEvents.DetailUiEvent.DetailsNavigationEvent.ToRegister)
+                    _uiState.value = _uiState.value.copy(
+                        navigationEvent = DetailUiEvents.DetailUiEvent.DetailsNavigationEvent.ToRegister)
                 } else {
                     // Обычный пользователь -> открываем диалог оценки
                     getUserRating(event.bookId)
@@ -255,8 +343,10 @@ class DetailsScreenViewModel @Inject constructor(
                 getUserRating(event.bookId)
             }*/
             is DetailUiEvents.DetailUiEvent.HideUserRatingDialog -> {
-                _uiState.value = uiState.value.copy(
-                    showRateDialog = false
+                _uiState.value = _uiState.value.copy(
+                    showRateDialog = false,
+                    isSubmittingRating = false,
+                    ratingError = null
                 )
             }
             is DetailUiEvents.DetailUiEvent.InsertRatingDialogEvent -> {

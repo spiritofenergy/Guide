@@ -120,7 +120,7 @@ fun MainContent(
      onBackPressed: () -> Unit,
      isOpenNow: Boolean,*/
 ) {
-    var showCommentDialog by remember { mutableStateOf(false) }
+   // var showCommentDialog by remember { mutableStateOf(false) }
     val uiState = viewModel.uiState.collectAsState()
     // 👇 ДОБАВИТЬ ВОТ СЮДА:
     LaunchedEffect(uiState.value.navigationEvent) {
@@ -164,9 +164,17 @@ fun MainContent(
 
     DialogComments(
         showDialog = uiState.value.showCommentDialog,
-        onDismiss = { showCommentDialog = false },
+        onDismiss = {
+            viewModel.onEvent(
+                DetailUiEvents.DetailUiEvent.CommentDialogEvent(false, null)
+            )
+        },
         ratingData = uiState.value.ratingDataToShow,
-        onConfirm = { showCommentDialog = false }
+        onConfirm = {
+            viewModel.onEvent(
+                DetailUiEvents.DetailUiEvent.CommentDialogEvent(false, null)
+            )
+        }
     )
 
     Column(
@@ -321,34 +329,6 @@ fun MainContent(
                         }
                     )
 
-                    if (uiState.value.showLoginDialog) {
-                        AlertDialog(
-                            onDismissRequest = {
-                                viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideTariffDialog)
-                            },
-                            title = { Text("Нужен аккаунт") },
-                            text = { Text("Чтобы оставить оценку, пожалуйста, войдите или зарегистрируйтесь.") },
-                            confirmButton = {
-                                Button(
-                                    onClick = {
-                                        viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideTariffDialog)
-                                        onNavigateToRegister()
-                                    }
-                                ) {
-                                    Text("Зарегистрироваться")
-                                }
-                            },
-                            dismissButton = {
-                                TextButton(
-                                    onClick = {
-                                        viewModel.onEvent(DetailUiEvents.DetailUiEvent.HideTariffDialog)
-                                    }
-                                ) {
-                                    Text("Отмена")
-                                }
-                            }
-                        )
-                    }
 
                    DialogRating(
                         ratingData = uiState.value.ratingData,
@@ -407,22 +387,6 @@ fun MainContent(
                             fontSize = 14.sp,
                             color = TextGray
                         )
-                       /* val averageRating = if (book.ratingsList.isNotEmpty()) {
-                            book.ratingsList.average()
-                        } else 0.0
-
-                        Text(
-                            text = String.format("%.1f", averageRating),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp,
-                            color = TextDark
-                        )
-                        Text(
-                            text = " (${book.ratingsList.size})",
-                            fontWeight = FontWeight.Light,
-                            fontSize = 14.sp,
-                            color = TextGray
-                        )*/
                     }
                 }
 

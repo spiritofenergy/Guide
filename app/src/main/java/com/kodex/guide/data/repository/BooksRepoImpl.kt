@@ -144,7 +144,16 @@ class BooksRepo_Impl @Inject constructor(
     }
 
     override suspend fun submitUserRating(ratingData: RatingData, bookId: String): Result<Unit> {
-        return dataSource.submitUserRating(ratingData.toDTO(), bookId)
+        val result = dataSource.submitUserRating(ratingData.toDTO(), bookId)
+        if (result.isSuccess) {
+            runCatching {
+                dataSource.getBookByKey(bookId)?.toDomain()?.let { updatedBook ->
+                    dao.insertPost(updatedBook)
+                }
+            }
+        }
+        return result
+      //  return dataSource.submitUserRating(ratingData.toDTO(), bookId)
     }
    /* override suspend fun submitUserRating(ratingData: RatingData, bookId: String): Result<Unit> {
         val result = dataSource.submitUserRating(ratingData.toDTO(), bookId)

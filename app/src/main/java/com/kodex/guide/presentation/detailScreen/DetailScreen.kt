@@ -73,7 +73,7 @@ fun DetailScreen(
     onNavigateToLogin: () -> Unit, // <--- ДОБАВИТЬ
 
     // bookCategory: BookCategories = BookCategories.OTHER,
-   // onRelatedBookClick: (Book) -> Unit = {},
+    onRelatedBookClick: (Book) -> Unit = {},
    // navController: NavHostController,
     timeService: WorkingHoursService = WorkingHoursServiceImpl(),
 ) {
@@ -209,7 +209,7 @@ fun DetailScreen(
                         showEditButton = false,
                         book = relatedBook,
                         isSaved = savedKeys.contains(relatedBook.key),
-                       // onBookClick = { onRelatedBookClick(it) },
+                        onBookClick = { onRelatedBookClick(it) },
                         onSavedRoomClick = { savedViewModel.toggle(relatedBook) }
                     )
                 }
